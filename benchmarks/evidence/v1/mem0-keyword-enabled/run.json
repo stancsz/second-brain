@@ -1,0 +1,18 @@
+{
+  "accepted": 238,
+  "capture_mode": "explicit title and note text; infer=False",
+  "correction_seconds": 1.691379899988533,
+  "embedding": "Ollama nomic-embed-text",
+  "fastembed_installed": true,
+  "initial_seconds": 29.06049940003868,
+  "median_ms": 29.6485,
+  "n": 300,
+  "outcomes": {
+    "correct-abstention": 100,
+    "miss": 62,
+    "verified": 138
+  },
+  "roster_sha256": "f9725123a69d44d5122734cc61d6dd3e281f27d940794ba40185cf3342911bcc",
+  "setup_seconds": 13.285106100003759,
+  "version": "2.2.1"
+}

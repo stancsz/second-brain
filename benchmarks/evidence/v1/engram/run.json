@@ -1,0 +1,74 @@
+{
+  "machine": "AMD64",
+  "os": "Windows",
+  "python": "3.14.0",
+  "receipts_sha256": "3fd03b86e0d09187518fdf5452cd26965114592ad96cd29b5cc9a107df348523",
+  "release": "11",
+  "roster": {
+    "families": {
+      "correction": 50,
+      "direct": 50,
+      "missing": 50,
+      "paraphrase": 50,
+      "scope": 50,
+      "unsourced": 50
+    },
+    "implementation_sha256": {
+      "adapters.py": "4d74b9962ea540d90a8da57d39131e0230f09778f87a3dfce1a40d6796d9e14f",
+      "fixtures.py": "92cf38708de09b773cef3ca8ac28f0659c79bf94d8abc7f3776145478a96ba26",
+      "run.py": "dabb583aab5d88dd52687ac41821eb93fc88fd71efd6bc6977fe187f3c9c581c"
+    },
+    "n": 300,
+    "roster_sha256": "f9725123a69d44d5122734cc61d6dd3e281f27d940794ba40185cf3342911bcc",
+    "schema": 1,
+    "seed": 72280
+  },
+  "summary": {
+    "fabricated_source_answers": 0,
+    "previously_passing_cases_lost_on_restore": [],
+    "recall": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 131.058,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    },
+    "recovered": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 49.126,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    }
+  },
+  "system": "engram",
+  "terminal_error": null,
+  "times": {
+    "correction_seconds": 33.61498999996547,
+    "initial_seconds": 130.28736330007087,
+    "restore_seconds": 26.674200599998585,
+    "setup_seconds": 0.10907140000199433
+  },
+  "version": {
+    "executable_sha256": "207a1a56d0a277ca4f84427130c5aafbdeddd0f698b246736b54cde9b3c08098",
+    "version": "engram 3.7.2"
+  }
+}
