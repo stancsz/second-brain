@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/assets/second-brain-mark.svg" alt="Second Brain: connected, user-owned memory files" width="460"></p>
 
-[Official site](https://stancsz.github.io/second-brain/) · [Market position and maturity](docs/market-position.md) · [Unpublished research draft (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Product and research values](#product-and-research-values)
+[Official site](https://stancsz.github.io/second-brain/) · [Competitive comparisons](#competitive-comparisons) · [Full market report](docs/market-position.md) · [Unpublished research draft (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Product and research values](#product-and-research-values) · [简体中文](README.zh.md)
 
 **One memory for Claude, Codex, Gemini, OpenCode, and Cline — stored as files you own.**
 
@@ -20,6 +20,60 @@ and a stdio MCP server.
 > format behaviour, snapshot/restore path, and 262-test suite are checked in.
 > Live activation in every agent host and live cloud-provider accounts are not
 > yet part of CI. See the [compatibility matrix](docs/COMPATIBILITY.md).
+
+## Competitive comparisons
+
+### Matched recall and recovery benchmark
+
+Second Brain matched Basic Memory, Engram, and plain Markdown on this
+300-case workload: 200 sourced decisions and 100 questions that required
+abstaining. The queries named the service and the caller checked structured
+evidence. The results establish parity on these cases.
+
+| Local workflow | Recall | First recovery | Recovery recheck | First run: median recall / 50 corrections | Recheck setup |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Second Brain at ee86305](benchmarks/evidence/recovery-recheck/second-brain/run.json) | 300/300 | 300/300 | 300/300 | 410 ms / 124.8 s | 2.11 s |
+| [Basic Memory 1.0.0, hybrid](benchmarks/evidence/recovery-recheck/basic-memory/run.json) | 300/300 | 0/300, setup timeout | 300/300 | 390 ms / 34.1 s | 69.57 s |
+| [Engram 3.7.2, any-token search](benchmarks/evidence/recovery-recheck/engram/run.json) | 300/300 | 300/300 | 300/300 | 131 ms / 33.6 s | 4.47 s |
+| [Plain Markdown vault](benchmarks/evidence/recovery-recheck/markdown/run.json) | 300/300 | 300/300 | 300/300 | 13 ms / &lt;0.1 s | 4.06 s |
+
+Basic Memory's first index rebuild exceeded 60 seconds and blocked all
+300 recovery queries. The recheck gave every workflow 600 seconds for
+setup. The plain vault used file lookup without the Obsidian app. Timings
+reflect overlapping jobs on one Windows workstation.
+
+[First-run evidence and frozen cases](benchmarks/evidence/v1) · [Recovery recheck evidence](benchmarks/evidence/recovery-recheck) · [Protocol](docs/plans/competitive-memory-benchmark.md) · [Replay instructions](benchmarks/README.md)
+
+### Additional checks
+
+| Workflow | Observed result | Evidence |
+| --- | --- | --- |
+| Mem0 OSS 2.2.1, title stored only in metadata | 116/300 recall | [Run record](benchmarks/evidence/v1/mem0-metadata-only/run.json) |
+| Mem0 OSS 2.2.1, title and body indexed | 205/300 recall | [Run record](benchmarks/evidence/v1/mem0-title-and-body/run.json) |
+| Mem0 OSS 2.2.1, title and body plus BM25 keyword search | 238/300 recall | [Run record](benchmarks/evidence/v1/mem0-keyword-enabled/run.json) |
+| Codex CLI → Claude Code | Fresh reader recovered the corrected decision, scope, revision, source, and original Concept ID | [Handoff receipt](benchmarks/evidence/v1/codex-to-claude.json) |
+| Claude Code → Codex CLI | Fresh reader recovered the same fields in the reverse direction | [Handoff receipt](benchmarks/evidence/v1/claude-to-codex.json) |
+
+The Mem0 runs explored retrieval on the same cases with local embeddings
+and Qdrant. Recovery was untested. The two live handoffs each checked one
+synthetic decision.
+
+### Product capabilities and pricing
+
+USD pricing snapshot from 2026-12-05. See the [full market report](docs/market-position.md#which-tool-fits-which-job)
+for setup, inspection, recovery, and sources. Hosted plans and the Obsidian
+app are documented comparisons.
+
+| Product | Workflow and storage | Free and paid options |
+| --- | --- | --- |
+| [Second Brain](NORTHSTAR.md) | Agent Skill, CLI, and MCP share an OKF Markdown Bundle with a rebuildable SQLite index | Free offline core, no account required |
+| [Basic Memory](https://docs.basicmemory.com/local/mcp-tools-local) | Local Markdown project with MCP and keyword, vector, or hybrid search | Free local mode, optional managed cloud |
+| [Engram](https://github.com/Gentleman-Programming/engram) | Coding agent memory through MCP, CLI, or TUI. Local SQLite with JSON export and import | Free local mode, optional cloud |
+| [Obsidian](https://obsidian.md/pricing) | Personal notes app with local Markdown vaults. Sync adds device sync and version history | Free core. Sync from $4/user/month and Publish from $8/site/month, billed yearly |
+| [Mem0](https://mem0.ai/pricing) | Memory SDK. OSS can use local models and a vector store. Managed graph memory is separate | Free OSS and managed trial allowance. Model keys, limits, and usage billing apply to hosted plans |
+| [Letta](https://docs.letta.com/pricing) | Stateful agents across sessions, with a local backend or cloud access | Free hosted plan up to 3 agents with a supplied model key or eligible plan. Pro $20/month |
+| [Zep](https://www.getzep.com/pricing/) | Hosted temporal graph and context API or MCP | Free allowance of 10,000 credits/month. Flex $125/month for 50,000 credits before overage |
+| [Notion](https://www.notion.com/pricing) | Shared workspace pages, tables, search, and export. Custom Agents use connected workspace content | Free plan. Plus $10 and Business $20 per seat/month, billed yearly. Custom Agent credits on eligible plans |
 
 ## Why this exists
 
