@@ -29,6 +29,9 @@ PAIR_STATE = ".secondbrain-state.json"
 PAIR_STATE_FORMAT = "secondbrain-pair-state-v1"
 LOCK_TIMEOUT_SECONDS = 30.0
 BODY_CORRECTION_SCAN_LIMIT = 4 * 1024 * 1024
+SCAN_WORKERS = 6
+SCAN_BATCH_SIZE = 24
+SCAN_PREFIX_SIZE = 4097
 _LOCK_STATE = threading.local()
 _SCAN_POOL = None
 _SCAN_POOL_LOCK = threading.Lock()
@@ -40,6 +43,10 @@ class CanonicalStoreError(RuntimeError):
 
 class BundlePairMismatch(CanonicalStoreError):
     """The bytes written/read from a Bundle do not represent the working DB."""
+
+
+class _BundleSnapshotTooLarge(Exception):
+    """The requested byte snapshot exceeds its working-memory budget."""
 
 
 def _clean_env(name: str) -> str | None:
@@ -378,36 +385,57 @@ def _read_bundle_chunk(entries):
     for relative, path in entries:
         descriptor = os.open(path, os.O_RDONLY | os.O_BINARY)
         try:
-            data = os.read(descriptor, 4097)
+            data = os.read(descriptor, SCAN_PREFIX_SIZE)
         finally:
             os.close(descriptor)
         # Read large files individually so the concurrent queue stays small.
-        if len(data) > 4096:
+        if len(data) == SCAN_PREFIX_SIZE:
             chunks.append((relative.encode("utf-8"), path))
         else:
             chunks.append((relative.encode("utf-8"), data))
     return chunks
 
 
-def _bundle_state_sha256(bundle_path: Path) -> str:
-    entries = _managed_bundle_entries(bundle_path)
-    if os.name != "nt" or len(entries) < 128:
-        def read():
-            for relative, path in entries:
-                with open(path, "rb") as handle:
-                    yield relative.encode("utf-8"), handle.read()
-        return _hash_bundle_bytes(read())
+def _file_bytes(path, remaining=None):
+    with open(path, "rb") as handle:
+        if remaining is None:
+            return handle.read()
+        size = os.fstat(handle.fileno()).st_size
+        if size > remaining:
+            raise _BundleSnapshotTooLarge()
+        # Bound the read and refuse a file an editor grew after fstat.
+        data = handle.read(size + 1)
+        if len(data) > size:
+            raise BundlePairMismatch("canonical Bundle changed while being read")
+        return data
+
+
+def _serial_bundle_bytes(entries, remaining=None):
+    for relative, path in entries:
+        data = _file_bytes(path, remaining)
+        if remaining is not None:
+            remaining -= len(data)
+            if remaining < 0:
+                raise _BundleSnapshotTooLarge()
+        yield relative.encode("utf-8"), data
+
+
+def _parallel_bundle_bytes(entries, remaining=None):
     # Short note files are I/O-bound on Windows. Keep the exact byte format
     # and deterministic order while overlapping reads in bounded groups.
-    workers = 6
+    if remaining is not None:
+        # The queue can hold six pending batches plus the batch being consumed.
+        remaining -= (SCAN_WORKERS + 1) * SCAN_BATCH_SIZE * SCAN_PREFIX_SIZE
     global _SCAN_POOL
     with _SCAN_POOL_LOCK:
         if _SCAN_POOL is None:
-            _SCAN_POOL = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="bundle-hash")
+            _SCAN_POOL = ThreadPoolExecutor(max_workers=SCAN_WORKERS, thread_name_prefix="bundle-hash")
 
-    def read():
-        work = iter(entries[start:start + 24] for start in range(0, len(entries), 24))
-        pending = deque(_SCAN_POOL.submit(_read_bundle_chunk, next(work)) for _ in range(workers))
+    work = iter(entries[start:start + SCAN_BATCH_SIZE]
+                for start in range(0, len(entries), SCAN_BATCH_SIZE))
+    pending = deque(_SCAN_POOL.submit(_read_bundle_chunk, next(work))
+                    for _ in range(SCAN_WORKERS))
+    try:
         while pending:
             chunk = pending.popleft()
             batch = next(work, None)
@@ -415,11 +443,29 @@ def _bundle_state_sha256(bundle_path: Path) -> str:
                 pending.append(_SCAN_POOL.submit(_read_bundle_chunk, batch))
             for name, data in chunk.result():
                 if isinstance(data, str):
-                    with open(data, "rb") as handle:
-                        data = handle.read()
+                    data = _file_bytes(data, remaining)
+                if remaining is not None:
+                    remaining -= len(data)
+                    if remaining < 0:
+                        raise _BundleSnapshotTooLarge()
                 yield name, data
+    finally:
+        # Do not leave outstanding readers across a subsequent atomic write.
+        for work_item in pending:
+            work_item.cancel()
+        for work_item in pending:
+            if not work_item.cancelled():
+                work_item.exception()
 
-    return _hash_bundle_bytes(read())
+
+def _use_parallel_scan(entries):
+    return os.name == "nt" and len(entries) >= 128
+
+
+def _bundle_state_sha256(bundle_path: Path) -> str:
+    entries = _managed_bundle_entries(bundle_path)
+    reader = _parallel_bundle_bytes if _use_parallel_scan(entries) else _serial_bundle_bytes
+    return _hash_bundle_bytes(reader(entries))
 
 
 class ReadProjectionProof:
@@ -617,18 +663,19 @@ def recover_if_dirty(brain, bundle_path: str | os.PathLike[str] | None = None) -
 
 
 def _bundle_snapshot(destination: Path) -> dict[str, bytes] | None:
-    remaining = BODY_CORRECTION_SCAN_LIMIT
-    files = {}
-    for relative, path in _managed_bundle_entries(destination):
-        with open(path, "rb") as handle:
-            if os.fstat(handle.fileno()).st_size > remaining:
-                return None
-            data = handle.read()
-        remaining -= len(data)
-        if remaining < 0:
-            return None
-        files[relative] = data
-    return files
+    entries = _managed_bundle_entries(destination)
+    if _use_parallel_scan(entries):
+        try:
+            return {name.decode("utf-8"): data for name, data in
+                    _parallel_bundle_bytes(entries, BODY_CORRECTION_SCAN_LIMIT)}
+        except _BundleSnapshotTooLarge:
+            # The serial path has the entire budget available for file bytes.
+            pass
+    try:
+        return {name.decode("utf-8"): data for name, data in
+                _serial_bundle_bytes(entries, BODY_CORRECTION_SCAN_LIMIT)}
+    except _BundleSnapshotTooLarge:
+        return None
 
 
 def _snapshot_pair(brain, files: dict[str, bytes]) -> dict[str, object]:

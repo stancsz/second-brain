@@ -27,7 +27,9 @@ ORDERS = (
     ("engram", "second-brain", "markdown", "basic-memory"),
     ("markdown", "engram", "basic-memory", "second-brain"),
 )
-SEEDS = {"smoke": 31847, "baseline": 72280, "confirmation": 928417}
+SEEDS = {"smoke": 31847, "baseline": 72280, "confirmation": 928417,
+         "confirmation-optimized": 614833}
+CONFIRMATION_PHASES = {"confirmation", "confirmation-optimized"}
 BULK_SECONDS = 600
 TOOLS_SECONDS = 60
 METRICS = ("recall_median_ms", "corrections_seconds", "first_verified_after_restore_seconds")
@@ -201,9 +203,9 @@ def run(args):
     engram = str(args.engram.resolve())
     roster = cases(SEEDS[args.phase], 2 if args.phase == "smoke" else 50)
     systems = (args.only,) if args.only else SYSTEMS
-    if args.phase == "confirmation" and args.only:
+    if args.phase in CONFIRMATION_PHASES and args.only:
         raise ValueError("Confirmation requires all arms")
-    orders = ORDERS if args.phase == "confirmation" else (systems,)
+    orders = ORDERS if args.phase in CONFIRMATION_PHASES else (systems,)
     prior = args.prepared_from.resolve() if args.prepared_from else None
     if prior:
         prior_manifest = json.loads((prior / "manifest.json").read_text(encoding="utf-8"))
@@ -276,8 +278,8 @@ def run(args):
 
 def adjudicate(root):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["phase"] == "confirmation":
-        if (manifest["cases"] != 300 or manifest["seed"] != SEEDS["confirmation"]
+    if manifest["phase"] in CONFIRMATION_PHASES:
+        if (manifest["cases"] != 300 or manifest["seed"] != SEEDS[manifest["phase"]]
                 or manifest["orders"] != [list(order) for order in ORDERS]):
             raise ValueError("Confirmation manifest differs from the frozen design")
         if (not manifest.get("starting_artifacts_unchanged")
@@ -354,7 +356,7 @@ def adjudicate(root):
                             "passed": all_rounds and own <= 0.9 * faster}
     return {"phase": manifest["phase"], "cases": manifest["cases"], "medians": medians,
             "round_values": results, "invalid": invalid, "wins": wins,
-            "claim_passed": manifest["phase"] == "confirmation" and not invalid
+            "claim_passed": manifest["phase"] in CONFIRMATION_PHASES and not invalid
             and set(wins) == set(METRICS) and all(item["passed"] for item in wins.values())}
 
 
