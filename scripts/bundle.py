@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 import okf
@@ -88,6 +89,19 @@ def _atomic_write_text(path: Path, text: str) -> None:
             temporary.unlink()
         except FileNotFoundError:
             pass
+
+
+def _write_generated_text(path: Path, text: str) -> None:
+    """Avoid replacing and flushing an unchanged generated index or log."""
+    expected = text.encode("utf-8")
+    try:
+        if path.read_bytes() == expected:
+            return
+    except FileNotFoundError:
+        pass
+    _atomic_write_text(path, text)
+
+
 # Concept extension fields carried through concepts.metadata (besides okf_type).
 _SB_FIELDS = ["sb_subject", "sb_valid_from", "sb_valid_to", "sb_supersedes",
               "sb_affect", "sb_obsidian_path", "sb_obsidian_frontmatter",
@@ -181,6 +195,67 @@ def _iso_date(ts) -> str:
         return ts[:10]
     from datetime import datetime, timezone
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+@dataclass(frozen=True)
+class BodyCorrection:
+    relative: str
+    index: str
+    ident: str
+    old: dict
+
+    @classmethod
+    def prepare(cls, brain, files: dict[str, bytes], ident: str):
+        """Recognize one ordinary note with known generated navigation."""
+        if (crypto.available() or os.environ.get("SECONDBRAIN_REQUIRE_ENCRYPTION", "").lower()
+                in {"1", "true", "yes", "on"}):
+            return None
+        live = brain.get(ident)
+        if not live:
+            return None
+        row = brain.con.execute("SELECT * FROM concepts WHERE id=?", (live["id"],)).fetchone()
+        old = _concept_to_concept(brain, row)
+        if crypto.is_private(old) or old.get("sb_relations") or "[[" in (old["body"] or ""):
+            return None
+        relative = _unique_path(old, set())
+        index = f"{relative.rpartition('/')[0]}/index.md" if "/" in relative else "index.md"
+        if (files.get(relative) != okf.to_markdown(old).encode("utf-8")
+                or index not in files or "log.md" not in files):
+            return None
+        return cls(relative, index, live["id"], old)
+
+    def render(self, brain, files: dict[str, bytes]):
+        """Return exactly the files a body correction can change, or fall back."""
+        row = brain.con.execute("SELECT * FROM concepts WHERE id=?", (self.ident,)).fetchone()
+        if row is None:
+            return None
+        new = _concept_to_concept(brain, row)
+        if "[[" in (new["body"] or "") or _iso_date(new["timestamp"]) != _iso_date(self.old["timestamp"]):
+            return None
+        if any(new[key] != value for key, value in self.old.items()
+               if key not in {"body", "timestamp"}):
+            return None
+        old_line = _index_entry(self.old["title"], self.relative, _description(self.old))
+        new_line = _index_entry(new["title"], self.relative, _description(new))
+        try:
+            index = files[self.index].decode("utf-8")
+            lines = index.splitlines(keepends=True)
+            if lines.count(old_line + "\n") != 1:
+                return None
+            lines[lines.index(old_line + "\n")] = new_line + "\n"
+            body = okf.to_markdown(new)
+            old_parsed = okf.from_markdown(files[self.relative].decode("utf-8"), path=self.relative)
+            expected = {**old_parsed, "body": new["body"], "timestamp": new["timestamp"]}
+            if okf.from_markdown(body, path=self.relative) != expected:
+                return None
+        except (ValueError, UnicodeError):
+            return None
+        return {self.relative: body, self.index: "".join(lines)}
+
+
+def _index_entry(title: str, relative: str, description: str) -> str:
+    desc = f" - {description}" if description else ""
+    return f"* [{title}]({Path(relative).name}){desc}"
 
 
 def _read_sb_id(path: Path) -> str | None:
@@ -362,10 +437,8 @@ def _write_indexes(bundle_dir: Path, entries: list) -> None:
     for coll, items in by_coll.items():
         lines = [f"# {coll}", ""]
         for e in sorted(items, key=lambda x: x["title"].lower()):
-            name = Path(e["rel"]).name
-            desc = f" - {e['desc']}" if e["desc"] else ""
-            lines.append(f"* [{e['title']}]({name}){desc}")
-        _atomic_write_text(bundle_dir / coll / "index.md", "\n".join(lines) + "\n")
+            lines.append(_index_entry(e["title"], e["rel"], e["desc"]))
+        _write_generated_text(bundle_dir / coll / "index.md", "\n".join(lines) + "\n")
 
     # Root index.
     out = ['---', f'okf_version: "{okf.OKF_VERSION}"', '---', '']
@@ -378,10 +451,9 @@ def _write_indexes(bundle_dir: Path, entries: list) -> None:
     if root_concepts:
         out += ["# Concepts", ""]
         for e in sorted(root_concepts, key=lambda x: x["title"].lower()):
-            desc = f" - {e['desc']}" if e["desc"] else ""
-            out.append(f"* [{e['title']}]({Path(e['rel']).name}){desc}")
+            out.append(_index_entry(e["title"], e["rel"], e["desc"]))
         out.append("")
-    _atomic_write_text(bundle_dir / "index.md", "\n".join(out).rstrip() + "\n")
+    _write_generated_text(bundle_dir / "index.md", "\n".join(out).rstrip() + "\n")
 
 
 def _write_log(bundle_dir: Path, entries: list) -> None:
@@ -395,7 +467,7 @@ def _write_log(bundle_dir: Path, entries: list) -> None:
         for e in sorted(by_date[date], key=lambda x: x["title"].lower()):
             lines.append(f"* **Creation**: [{e['title']}](/{e['rel']})")
         lines.append("")
-    _atomic_write_text(bundle_dir / "log.md", "\n".join(lines).rstrip() + "\n")
+    _write_generated_text(bundle_dir / "log.md", "\n".join(lines).rstrip() + "\n")
 
 
 # -- rebuild ---------------------------------------------------------------
@@ -501,14 +573,16 @@ def _build_database(bundle_dir: Path, db_path: Path) -> SecondBrain:
                  json.dumps(c["sources"] or []), json.dumps(meta),
                  c["timestamp"], c["sb_deleted"]),
             )
-            brain._set_tags(c["sb_id"], c["tags"] or [])
+            if c["tags"]:
+                brain._set_tags(c["sb_id"], c["tags"])
 
-        for c in concepts:
-            if not c["sb_deleted"]:
-                brain._sync_wikilinks(c["sb_id"], c["body"] or "")
-        for c in concepts:
-            if not c["sb_deleted"]:
-                brain._resolve_pending_to(c["sb_id"], c["title"])
+        linked = [c for c in concepts if not c["sb_deleted"] and "[[" in (c["body"] or "")]
+        for c in linked:
+            brain._sync_wikilinks(c["sb_id"], c["body"])
+        if linked:
+            for c in concepts:
+                if not c["sb_deleted"]:
+                    brain._resolve_pending_to(c["sb_id"], c["title"])
         _restore_manual_relations(brain, concepts, ids_by_path)
         brain.rebuild_subject_index()
         brain.rebuild_affect_index()
@@ -518,6 +592,11 @@ def _build_database(bundle_dir: Path, db_path: Path) -> SecondBrain:
     except BaseException:
         brain.close()
         raise
+
+
+def rebuild_for_verification(bundle_dir: Path) -> SecondBrain:
+    """Use the same rebuild logic without persisting the disposable check index."""
+    return _build_database(bundle_dir, Path(":memory:"))
 
 
 def rebuild(bundle_dir, db_path) -> SecondBrain:

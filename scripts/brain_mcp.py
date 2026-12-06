@@ -31,7 +31,7 @@ from pathlib import Path
 # brain.py lives next to this file; import it without assuming CWD.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brain import SecondBrain  # noqa: E402
-from store import canonical_mutation, open_brain, recover_if_dirty  # noqa: E402
+from store import ReadProjectionProof, canonical_mutation, open_brain, open_canonical_edit  # noqa: E402
 
 # stdout carries JSON-RPC; force UTF-8 but never print anything else there.
 try:
@@ -72,9 +72,24 @@ TOOLS = [
         },
     },
     {
+        "name": "brain_update",
+        "description": "Replace the body of an existing Concept by ID and "
+                       "save it to the canonical Markdown Bundle before returning.",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True,
+                        "idempotentHint": False, "openWorldHint": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ident": {"type": "string", "description": "Concept ID or unique ID prefix."},
+                "content": {"type": "string", "description": "Replacement body; supports [[wikilinks]]."},
+            },
+            "required": ["ident", "content"],
+        },
+    },
+    {
         "name": "brain_search",
         "description": "Full-text search the brain. Returns matching Concepts "
-                       "(title, snippet, id).",
+                       "with ID, title, body and sources.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -178,6 +193,16 @@ def _h_add(b, a):
     return json.dumps(res, ensure_ascii=False, default=str)
 
 
+def _h_update(b, a):
+    ident, content = a["ident"], a["content"]
+    if not isinstance(ident, str) or not ident.strip() or not isinstance(content, str):
+        raise ValueError("brain_update requires a nonempty ID and a string body")
+    result = b.update(ident, content=content)
+    if result is None:
+        raise ValueError(f"No live concept matches '{ident}'.")
+    return json.dumps(result, ensure_ascii=False, default=str)
+
+
 def _h_search(b, a):
     res = b.search(a["query"], a.get("collection"), a.get("tag"), a.get("limit", 10))
     return json.dumps(res, ensure_ascii=False, default=str)
@@ -232,6 +257,7 @@ def _h_stats(b, a):
 
 HANDLERS = {
     "brain_add": _h_add,
+    "brain_update": _h_update,
     "brain_search": _h_search,
     "brain_show": _h_show,
     "brain_list": _h_list,
@@ -284,11 +310,17 @@ def _handle(req, brain_holder):
             # Open a fresh paired projection for every request. A long-lived
             # MCP process must not retain a SQLite inode across CLI/Git rebuilds
             # (Windows would block replacement; POSIX would read stale data).
-            active = open_brain()
-            try:
-                text = handler(active, args)
-            finally:
-                active.close()
+            if name == "brain_update":
+                ident = args.get("ident")
+                with open_canonical_edit(ident if isinstance(ident, str) else None) as active:
+                    text = handler(active, args)
+            else:
+                proof = brain_holder.get("read_pair") if name != "brain_add" else None
+                active = open_brain(read_pair=proof)
+                try:
+                    text = handler(active, args)
+                finally:
+                    active.close()
             return _result(req_id, {"content": [{"type": "text", "text": text}]})
         except Exception as ex:  # surface tool errors to the client, don't crash
             _log(f"tool {name} failed: {ex}")
@@ -304,7 +336,7 @@ def _handle(req, brain_holder):
 
 def main():
     _log("starting (stdio transport)")
-    brain_holder = {"brain": None}
+    brain_holder = {"read_pair": ReadProjectionProof()}
     for line in sys.stdin:
         line = line.strip()
         if not line:
