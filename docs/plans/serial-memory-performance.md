@@ -33,6 +33,9 @@ The 300-case grader includes positive, negative, and stale-result controls.
    round, start from a fresh writable copy of the same input. Run only one
    arm at a time. Rotate four arms across four rounds so each occupies each
    order position once. Package and model downloads are outside timing.
+   Preinstall Basic Memory's embedding weights during preparation and use
+   the same isolated cache with Hugging Face and uv in offline mode in
+   every timed arm.
 3. Measure 50 individually acknowledged, durable corrections, end-to-end
    median latency across 300 queries after 10 untimed warm-up queries, and
    elapsed time from an existing portable artifact to the first verified fact
@@ -48,3 +51,16 @@ The 300-case grader includes positive, negative, and stale-result controls.
    before retesting. Verify correctness through the normal CLI and MCP
    entry points. A failed threshold stays visible in the evidence. Any
    claim applies to these tool versions, data, and workstation.
+
+## Corrected confirmation setup
+
+The first confirmation attempt was stopped when Basic Memory's fresh
+configuration directory downloaded its model during the timed workflow.
+The [interrupted record](../../benchmarks/evidence/serial-performance/interrupted)
+retains the completed result and the reason the attempt is excluded.
+The corrected replay used the same prepared portable inputs, roster,
+round order, endpoints, and thresholds. It installed the embedding weights
+before timing and froze the product with the detected-edit recovery guard.
+Spot Advisor accepted the guard in consultation
+`cffb58692566497da529957aa8aa775e` and the corrected setup in
+`3e242a79b9cb460780734e297e774f6f`.

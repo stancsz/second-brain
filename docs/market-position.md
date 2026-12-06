@@ -23,7 +23,7 @@ exercised.
 
 | Product | Capture, find, and correct | Inspection and recovery | Setup, UI, and cost |
 | --- | --- | --- | --- |
-| **Second Brain local** | Agent Skill, CLI, and stdio MCP use the same local store. Use search and full read to check a source. A CLI correction writes through to Markdown. | OKF Markdown is authoritative. A fresh index rebuilds from it, and local snapshots provide a backup path. | Python standard library core. Users configure each host and decide how to sync or back up files. CLI and file editing are the main interfaces. MIT and $0 with no required account. [README](../README.md) |
+| **Second Brain local** | Agent Skill, CLI, and stdio MCP use the same local store. Search includes sources. A CLI or MCP correction writes through to Markdown. | OKF Markdown is authoritative. A fresh index rebuilds from it, and local snapshots provide a backup path. | Python standard library core. Users configure each host and decide how to sync or back up files. CLI and file editing are the main interfaces. MIT and $0 with no required account. [README](../README.md) |
 | **Basic Memory local** | Local MCP can create, overwrite, and read notes, traverse links, and search by keyword, vector, or hybrid mode. Revision checks can reject stale overwrites. | The agent can read the Markdown and its frontmatter. A new local project indexes the copied folder. | Connect a local MCP server and choose a project folder. File editors work directly with the notes. Local embedding setup can download a model. Optional managed cloud is separate. [MCP tools](https://docs.basicmemory.com/local/mcp-tools-local), [configuration](https://docs.basicmemory.com/reference/configuration) |
 | **Engram local** | MCP and CLI for coding agent memory, with full-text search and a stable topic key for updates. Inspect the full observation to check evidence. | SQLite is the local store. Its documented JSON export and import transfer data to a fresh directory. | Install one binary and initialize a project. MCP, CLI, and TUI are available. Free local operation, with optional cloud paths. [Engram](https://github.com/Gentleman-Programming/engram) |
 | **Obsidian** | A person writes, searches, links, and corrects notes in the vault. An agent with filesystem access can read the same files. Community integrations can expose them through other interfaces. | Plain Markdown is directly inspectable. Copying the vault preserves the notes. Optional Sync adds managed version history and device sync. | Desktop and mobile notes UI, free core without signup. Sync starts at $4/user/month billed yearly or $5 monthly. Publish starts at $8/site/month yearly or $10 monthly. [Storage](https://obsidian.md/help/data-storage), [pricing](https://obsidian.md/pricing) |
@@ -93,18 +93,87 @@ These are elapsed times for this Windows workstation with overlapping jobs.
 They include product and adapter work, including CLI process startup for
 Second Brain edits. They leave out installation time, operator labor,
 electricity, and ongoing maintenance. The runs used free local modes and
-incurred no memory service charges. A serial performance test is needed to
-compare speed independently of the host load and invocation choices.
+incurred no memory service charges.
 
 The plain vault reaching the same score is a useful control. The queries
 name the service, and the fixed caller validates structured fields. The
-next distinguishing workload should include alias-only questions, more
-competing revisions for the same project, and a separate timing run for
-capture, correction, and recovery. Preserve the free local path and the
-current provenance checks when improving either workflow.
+serial comparison below measures recall, correction, and recovery
+independently of those overlapping runs.
+
+## Serial performance
+
+The [serial protocol](plans/serial-memory-performance.md) times a native search
+with a sourced answer check, 50 individually acknowledged corrections, and the
+first independently verified answer in a fresh workspace using the product's
+portable artifact. Every arm verifies all 300 cases again after recovery. The
+file-workflow control uses plain Markdown. Obsidian's editor and the hosted
+plans appear in the [documented comparison](#which-tool-fits-which-job).
+
+### Four-round confirmation
+
+On 300 held-out cases, all four workflows verified 1,200/1,200 assignments in
+each phase across the four rounds. All 50 corrections per arm and round
+completed. Second Brain led both memory tools in **3/4 rounds for recall**,
+**2/4 for corrections**, and **3/4 for recovery**. The three-metric threshold
+remains open. Replication and optimization continue with these results
+retained as the original confirmation.
+
+Cells show single recall time, time for 50 corrections, and time to the first
+verified recovered answer, in that order.
+
+| Round | Second Brain | Basic Memory | Engram | Plain Markdown |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 12.74 ms / 5.65 s / 1.10 s | 275.18 ms / 16.82 s / 52.32 s | 20.68 ms / 14.39 s / 2.71 s | 7.37 ms / 0.017 s / 0.27 s |
+| 2 | 37.36 ms / 28.08 s / 14.60 s | 329.94 ms / 18.64 s / 66.51 s | 28.20 ms / 14.10 s / 3.74 s | 18.96 ms / 0.036 s / 0.80 s |
+| 3 | 16.95 ms / 17.15 s / 3.26 s | 474.21 ms / 70.97 s / 213.49 s | 35.37 ms / 13.45 s / 4.21 s | 12.99 ms / 0.016 s / 0.77 s |
+| 4 | 24.45 ms / 19.23 s / 4.27 s | 395.76 ms / 36.47 s / 123.29 s | 35.52 ms / 58.86 s / 6.00 s | 27.70 ms / 0.029 s / 0.92 s |
+
+Second Brain was frozen at tree `db3ca524527cfed6a3c3768c0cc3943f164b5936`. All rounds ran one at a
+time on the same Windows workstation using free local modes. Installation was
+excluded. Basic Memory used preinstalled embedding weights with offline
+package and model access. The original trial that installed weights during
+timing is recorded separately.
+
+[Confirmation manifest and receipts](../benchmarks/evidence/serial-performance/confirmation) ·
+[Adjudicated results](../benchmarks/evidence/serial-performance/confirmation/summary.json) ·
+[Interrupted attempt](../benchmarks/evidence/serial-performance/interrupted) ·
+[Replay instructions](../benchmarks/README.md#serial-performance)
+
+### Development runs
+
+The baseline ran the four workflows one at a time. Candidate runs reuse
+the same 300 cases and the same Second Brain starting Bundle. Every timed
+product run below verified 300/300 cases before and after restoration.
+
+| Development revision | Single recall (ms) | 50 corrections (s) | Usable recovery (s) |
+| --- | ---: | ---: | ---: |
+| [Second Brain baseline](../benchmarks/evidence/serial-performance/baseline/round-1/second-brain/result.json) | 44.56 | 29.70 | 1.41 |
+| [Basic Memory 1.0.0](../benchmarks/evidence/serial-performance/baseline/round-1/basic-memory/result.json) | 308.18 | 18.81 | 104.83 |
+| [Engram 3.7.2](../benchmarks/evidence/serial-performance/baseline/round-1/engram/result.json) | 19.28 | 9.69 | 2.26 |
+| [Plain Markdown](../benchmarks/evidence/serial-performance/baseline/round-1/markdown/result.json) | 7.92 | 0.016 | 0.24 |
+| [Candidate 1](../benchmarks/evidence/serial-performance/candidate-1/result.json) | 34.30 | 16.06 | 1.79 |
+| [Candidate 2](../benchmarks/evidence/serial-performance/candidate-2/result.json) | 30.80 | 45.44 | 1.20 |
+| [Candidate 3](../benchmarks/evidence/serial-performance/candidate-3/result.json) | 24.53 | 6.15 | 1.61 |
+| [Candidate 4](../benchmarks/evidence/serial-performance/candidate-4/result.json) | 20.58 | 5.93 | 1.36 |
+| [Candidate 5](../benchmarks/evidence/serial-performance/candidate-5/result.json) | 22.71 | 6.52 | 1.95 |
+| [Candidate 6](../benchmarks/evidence/serial-performance/candidate-6/result.json) | 12.86 | 5.97 | 1.66 |
+
+Candidate 1 added MCP corrections and in-memory rebuild verification. Candidate
+2's initial per-file reads slowed corrections. Candidate 3 fixed those reads
+and overlapped byte checks. Candidate 4 reused a semantic SQLite proof only when
+the open snapshot's full bytes matched. Candidate 5 tried a read-only opening
+without schema checks. Candidate 6 reverted that opening change and used
+bounded, unbuffered Windows reads. Probes that retained file handles conflicted
+with replacement, and a directory watcher missed an in-place change while
+the file was still open. Neither probe entered the candidate.
 
 ### Live handoff and secondary checks
 
+- **MCP correction handoff.** On the timed Second Brain revision, Codex
+  captured the synthetic decision and called `brain_update` to correct it.
+  Claude Code opened a fresh copy of the Bundle and returned the corrected
+  decision with the same Concept ID, source, production scope, and revision.
+  A separate CLI read verified the restored note. [Handoff receipt](../benchmarks/evidence/serial-performance/live-mcp-handoff.json)
 - **Codex CLI 0.154.0 and Claude Code 2.1.251.** Each wrote a sourced
   synthetic checkout decision through MCP. After a CLI correction and a
   Bundle copy to a fresh directory, the other host returned two attempts

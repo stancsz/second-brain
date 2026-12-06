@@ -62,11 +62,41 @@ python benchmarks/recheck_recovery.py scratch/markdown scratch/rechecked-markdow
 python benchmarks/run.py compare benchmarks/evidence/recovery-recheck/second-brain benchmarks/evidence/recovery-recheck/basic-memory benchmarks/evidence/recovery-recheck/engram benchmarks/evidence/recovery-recheck/markdown
 ```
 
+## Serial performance
+
+The confirmation command runs all four workflows serially on the frozen
+300-case roster, rotating the execution order across four rounds. Pass the
+exact candidate tree via `--second-brain-revision`. The pre-run manifest
+records the case roster, runner and product file hashes, peer versions, and
+order. Preparation preinstalls the Basic Memory embedding model in a shared
+scratch cache. Timing uses that cache with Hugging Face and uv offline.
+Use a quiet workstation and a new output directory.
+
+```text
+python benchmarks/serial_performance.py run confirmation scratch/serial --second-brain-revision <tree> --engram path/to/engram
+python benchmarks/serial_performance.py adjudicate scratch/serial
+python benchmarks/serial_performance.py adjudicate benchmarks/evidence/serial-performance/baseline
+```
+
+The adjudicator replays the original candidates and scores from every
+assignment, checks each set of corrections, and evaluates the three timing
+thresholds. To reproduce the development baseline, change `confirmation`
+to `baseline`, pass a checkout of `ade5242` via `--second-brain-root`, and
+use that revision as the revision argument. See the
+[serial protocol](../docs/plans/serial-memory-performance.md) and
+[all comparisons](../docs/market-position.md#serial-performance).
+
+For a replay following an interrupted attempt, pass the prior scratch root
+with `--prepared-from` to reuse its matching roster's portable starting
+artifacts. The runner hashes those inputs before and after timing.
+
 ## Optional live pilots
 
 The live handoff needs a signed-in Codex CLI and a Claude Code CLI. Claude
-Code uses the local Ollama server with the qwen3.5:4b model. The script
-scopes Codex tool approval to three tools on the scratch MCP server.
+Code uses the local Ollama server with the qwen3.5:4b model. The writer
+saves and corrects a synthetic decision over MCP. The reader recovers it
+from a fresh Bundle copy, and a separate CLI read verifies the result.
+The script scopes Codex tool approval to four tools on the scratch MCP server.
 The Mem0 probe uses the local Ollama server with nomic-embed-text. Add
 the FastEmbed dependency to reproduce the secondary keyword-enabled run.
 

@@ -23,54 +23,21 @@ Agent Skill、命令行界面和 stdio MCP 服务器访问。
 
 ## 竞品对比
 
-### 同一批用例的检索与恢复基准
+| 本地工具 | 检索 / 恢复正确数 | 单次检索 ↓ | 50 次修正 ↓ | 恢复到可用 ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| **Second Brain** | 1,200/1,200 · 1,200/1,200 | **20.70 ms** | 18.19 s | **3.77 s** |
+| Basic Memory 1.0.0（混合检索） | 1,200/1,200 · 1,200/1,200 | 362.85 ms | 27.56 s | 94.90 s |
+| Engram 3.7.2 | 1,200/1,200 · 1,200/1,200 | 31.79 ms | 14.24 s | 3.97 s |
+| 纯 Markdown（文件对照组） | 1,200/1,200 · 1,200/1,200 | 15.98 ms | 0.023 s | 0.78 s |
 
-在同一批 300 个用例中，Second Brain 与 Basic Memory、Engram 和纯 Markdown
-方案持平。其中 200 个用例有来源可核对，另有 100 个问题应因缺乏证据而拒答。
-查询都包含服务名称，调用方核对结构化证据。结果说明各方案在这批用例中表现相当。
+以 Engram 为对手，Second Brain 的检索中位数 **少用 35% 时间**，恢复
+**少用 5%**，50 次修正 **多用 28%**。Second Brain 在 **4 轮中的 2 轮**
+三项都快于两款同类工具。表中耗时是 300 个留出用例四轮串行测试的中位数。
+纯 Markdown 是文件对照组。
 
-| 本地方案 | 检索 | 首次恢复 | 恢复复测 | 首轮检索中位数 / 50 次修正 | 复测准备时间 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Second Brain（ee86305）](benchmarks/evidence/recovery-recheck/second-brain/run.json) | 300/300 | 300/300 | 300/300 | 410 ms / 124.8 s | 2.11 s |
-| [Basic Memory 1.0.0（混合检索）](benchmarks/evidence/recovery-recheck/basic-memory/run.json) | 300/300 | 0/300，准备超时 | 300/300 | 390 ms / 34.1 s | 69.57 s |
-| [Engram 3.7.2（任一词匹配）](benchmarks/evidence/recovery-recheck/engram/run.json) | 300/300 | 300/300 | 300/300 | 131 ms / 33.6 s | 4.47 s |
-| [纯 Markdown 笔记库](benchmarks/evidence/recovery-recheck/markdown/run.json) | 300/300 | 300/300 | 300/300 | 13 ms / &lt;0.1 s | 4.06 s |
-
-Basic Memory 首次重建索引时超过 60 秒，导致 300 个恢复后查询均未执行。复测统一
-给每个方案 600 秒准备时间。纯 Markdown 方案直接搜索文件，未启动 Obsidian 应用。
-耗时来自同一台 Windows 工作站上有并行任务的实测。
-
-[首轮证据与固定用例](benchmarks/evidence/v1) · [恢复复测证据](benchmarks/evidence/recovery-recheck) · [测试方案](docs/plans/competitive-memory-benchmark.md) · [复现步骤](benchmarks/README.md)
-
-### 补充实测
-
-| 方案 | 实测结果 | 证据 |
-| --- | --- | --- |
-| Mem0 OSS 2.2.1，仅在元数据中保存标题 | 检索 116/300 | [运行记录](benchmarks/evidence/v1/mem0-metadata-only/run.json) |
-| Mem0 OSS 2.2.1，将标题和正文纳入索引 | 检索 205/300 | [运行记录](benchmarks/evidence/v1/mem0-title-and-body/run.json) |
-| Mem0 OSS 2.2.1，标题和正文加 BM25 关键词检索 | 检索 238/300 | [运行记录](benchmarks/evidence/v1/mem0-keyword-enabled/run.json) |
-| Codex CLI → Claude Code | 新会话恢复了修订后的决策、适用范围、版本、来源和原 Concept ID | [交接记录](benchmarks/evidence/v1/codex-to-claude.json) |
-| Claude Code → Codex CLI | 反向交接成功，恢复了相同字段 | [交接记录](benchmarks/evidence/v1/claude-to-codex.json) |
-
-Mem0 的补充实测用同一批用例，采用本地向量模型和 Qdrant 探索不同检索配置，未测试恢复。
-两次真实宿主交接各验证了一项合成决策。
-
-### 产品能力与价格
-
-价格为 2026-12-05 的美元快照。安装、数据检查、恢复和资料来源详见
-[完整市场报告](docs/market-position.md#which-tool-fits-which-job)。
-托管套餐和 Obsidian 应用的对比基于官方文档。
-
-| 产品 | 工作流与存储 | 免费与付费选项 |
-| --- | --- | --- |
-| [Second Brain](NORTHSTAR.md) | Agent Skill、CLI 和 MCP 共用 OKF Markdown Bundle，SQLite 索引可重建 | 本地核心免费且可离线使用，无需账户 |
-| [Basic Memory](https://docs.basicmemory.com/local/mcp-tools-local) | 本地 Markdown 项目，通过 MCP 使用关键词、向量或混合检索 | 本地模式免费，可选云托管 |
-| [Engram](https://github.com/Gentleman-Programming/engram) | 通过 MCP、CLI 或终端界面访问编码 Agent 记忆。本地 SQLite 支持 JSON 导入导出 | 本地模式免费，可选云服务 |
-| [Obsidian](https://obsidian.md/pricing) | 使用本地 Markdown 笔记库。Sync 提供设备同步与版本历史 | 核心免费。按年计费时，Sync 每人每月 4 美元起，Publish 每站点每月 8 美元起 |
-| [Mem0](https://mem0.ai/pricing) | 记忆 SDK。开源版支持本地模型和向量库，托管图谱记忆另计 | 开源版免费，托管版有试用额度，并涉及模型密钥、用量限制和按用量计费 |
-| [Letta](https://docs.letta.com/pricing) | 保留跨会话状态的 Agent，可使用本地后端或云端 | 免费托管方案最多 3 个 Agent，需自带模型密钥或符合条件的套餐。Pro 每月 20 美元 |
-| [Zep](https://www.getzep.com/pricing/) | 托管时间图谱，通过 API 或 MCP 提供上下文 | 每月免费额度 10,000 credits。Flex 每月 125 美元，含 50,000 credits，超额另计 |
-| [Notion](https://www.notion.com/pricing) | 共享工作区页面、表格、搜索和导出，自定义 Agent 可使用连接的工作区内容 | 有免费套餐。按年计费时，Plus 和 Business 分别为每席每月 10 和 20 美元。符合条件的套餐可使用自定义 Agent credits |
+[各轮成绩与复现（英文）](docs/market-position.md#serial-performance) ·
+[Mem0 与跨 Agent 交接（英文）](docs/market-position.md#live-handoff-and-secondary-checks) ·
+[Obsidian、Letta、Zep、Notion 与价格（英文）](docs/market-position.md#which-tool-fits-which-job)
 
 ## 为什么做这个项目
 
@@ -207,8 +174,9 @@ python /absolute/path/to/second-brain/scripts/brain_mcp.py
 }
 ```
 
-服务器和 CLI 使用同一个本地数据库。诊断信息写入 `stderr`，`stdout` 只输出
-JSON-RPC。
+服务器和 CLI 共用同一个本地存储。调用 `brain_update`，传入 Concept ID 和
+替换后的正文。修正写入权威 Markdown Bundle 后，调用才会确认成功。诊断信息
+写入 `stderr`，JSON-RPC 使用 `stdout`。
 
 ## Obsidian 兼容性
 

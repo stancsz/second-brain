@@ -1,0 +1,10 @@
+{
+  "completed_arms": [
+    "round-1/second-brain"
+  ],
+  "disposition": "Excluded; model installation happened during a timed recovery path",
+  "detected_by": "A fresh Basic Memory workspace created a new model cache after timing began. The client log recorded model files fetched from Hugging Face.",
+  "completed_rounds": 0,
+  "protocol_fix": "Reuse the prepared portable inputs and isolated embedding weights. Set HF_HUB_OFFLINE=1 and UV_OFFLINE=1 before timing.",
+  "interrupted_at": "round-1/basic-memory"
+}

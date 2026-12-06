@@ -13,7 +13,7 @@ from adapters import ROOT
 
 TITLE = "Checkout retry limit"
 SOURCE = "https://decisions.example.org/checkout/production"
-TOOLS = ("brain_add", "brain_search", "brain_show")
+TOOLS = ("brain_add", "brain_search", "brain_show", "brain_update")
 WRITER = (
     f"Use the Second Brain MCP brain_add tool to save a new concept titled '{TITLE}'. "
     "Its content must contain these four separate lines: Decision: three attempts; "
@@ -142,8 +142,16 @@ def main():
     if ("brain_add" not in tools or SOURCE not in captured["sources"]
             or "three attempts" not in captured["content"]):
         raise ValueError("Writer did not make the expected sourced MCP capture")
-    cli(original, "update", captured["id"], "--content",
-        f"Decision: two attempts\nScope: production\nRevision: r2\nSource: {SOURCE}")
+    replacement = f"Decision: two attempts\nScope: production\nRevision: r2\nSource: {SOURCE}"
+    correction, _, _ = invoke(
+        writer, src, original,
+        f"Call brain_update once for Concept ID {captured['id']}. Pass the content below "
+        "as its replacement body, preserving all four lines. Finish after success.\n\n"
+        + replacement,
+    )
+    corrected = cli(original, "show", captured["id"])
+    if correction != ["brain_update"] or corrected["content"].strip() != replacement:
+        raise ValueError("Writer did not make the expected MCP correction")
     shutil.copytree(src / "notes", dest / "notes")
     read_tools, text, read_model = invoke(reader, dest, restored, READER)
     start, end = text.find("{"), text.rfind("}") + 1
@@ -156,6 +164,7 @@ def main():
     if SOURCE not in independently_read["sources"] or "Revision: r2" not in independently_read["content"]:
         raise ValueError("Independent read of the restored note failed")
     report = {"writer": writer, "writer_model": model, "writer_tools": tools,
+              "correction_tools": correction,
               "reader": reader, "reader_model": read_model, "reader_tools": read_tools,
               "verified_recovered_answer": actual}
     (args.output / "verified.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
