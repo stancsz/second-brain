@@ -1,0 +1,97 @@
+{
+  "machine": "AMD64",
+  "os": "Windows",
+  "python": "3.14.0",
+  "receipts_sha256": "fdeb186ce0d94ad36c43c79d9c72ef3532cb5500acd5e2eb569bb49244b04e2b",
+  "recovery_recheck": {
+    "allowance_seconds": 600,
+    "first_recovery": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 3.239,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    },
+    "first_terminal_error": null,
+    "original_receipts_sha256": "cbafd03bf12567f54da7a8e9cd016d258f355fdd12bd0088d38cca33577b3bb0",
+    "protocol_sha256": "c2d67a04b6d85972a84fec00718e504725d80247e64cecea7b5cabc141d74e9e",
+    "query_seconds": 60,
+    "source_artifact_sha256": "af8cd8f543a0f62e614cfa224c53061353a3b63b393326489f3807a5edcbf7f8"
+  },
+  "release": "11",
+  "roster": {
+    "families": {
+      "correction": 50,
+      "direct": 50,
+      "missing": 50,
+      "paraphrase": 50,
+      "scope": 50,
+      "unsourced": 50
+    },
+    "implementation_sha256": {
+      "adapters.py": "4d74b9962ea540d90a8da57d39131e0230f09778f87a3dfce1a40d6796d9e14f",
+      "fixtures.py": "92cf38708de09b773cef3ca8ac28f0659c79bf94d8abc7f3776145478a96ba26",
+      "run.py": "dabb583aab5d88dd52687ac41821eb93fc88fd71efd6bc6977fe187f3c9c581c"
+    },
+    "n": 300,
+    "roster_sha256": "f9725123a69d44d5122734cc61d6dd3e281f27d940794ba40185cf3342911bcc",
+    "schema": 1,
+    "seed": 72280
+  },
+  "summary": {
+    "fabricated_source_answers": 0,
+    "previously_passing_cases_lost_on_restore": [],
+    "recall": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 12.809,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    },
+    "recovered": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 1.986,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    }
+  },
+  "system": "markdown",
+  "terminal_error": null,
+  "times": {
+    "correction_seconds": 0.015839499988942407,
+    "initial_seconds": 0.20308280000608647,
+    "restore_seconds": 4.063635600003181,
+    "setup_seconds": 0.00106969999615103
+  },
+  "version": {
+    "version": "shell-equivalent standard-library vault workflow"
+  }
+}

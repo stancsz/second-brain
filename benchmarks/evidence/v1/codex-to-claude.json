@@ -1,0 +1,20 @@
+{
+  "writer": "codex",
+  "writer_model": null,
+  "writer_tools": [
+    "brain_add"
+  ],
+  "reader": "claude",
+  "reader_model": "qwen3.5:4b",
+  "reader_tools": [
+    "brain_search",
+    "brain_show"
+  ],
+  "verified_recovered_answer": {
+    "decision": "two attempts",
+    "scope": "production",
+    "revision": "r2",
+    "source": "https://decisions.example.org/checkout/production",
+    "id": "54ac5a3baf9e45169fe8057a4dcf6095"
+  }
+}

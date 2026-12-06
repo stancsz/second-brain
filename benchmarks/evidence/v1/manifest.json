@@ -1,0 +1,19 @@
+{
+  "families": {
+    "correction": 50,
+    "direct": 50,
+    "missing": 50,
+    "paraphrase": 50,
+    "scope": 50,
+    "unsourced": 50
+  },
+  "implementation_sha256": {
+    "adapters.py": "4d74b9962ea540d90a8da57d39131e0230f09778f87a3dfce1a40d6796d9e14f",
+    "fixtures.py": "92cf38708de09b773cef3ca8ac28f0659c79bf94d8abc7f3776145478a96ba26",
+    "run.py": "dabb583aab5d88dd52687ac41821eb93fc88fd71efd6bc6977fe187f3c9c581c"
+  },
+  "n": 300,
+  "roster_sha256": "f9725123a69d44d5122734cc61d6dd3e281f27d940794ba40185cf3342911bcc",
+  "schema": 1,
+  "seed": 72280
+}
