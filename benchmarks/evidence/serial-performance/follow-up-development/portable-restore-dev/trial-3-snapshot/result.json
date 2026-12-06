@@ -1,0 +1,13 @@
+{
+  "arm": "snapshot",
+  "first_verified": {
+    "decision": "58 seconds",
+    "revision": "r2",
+    "scope": "production",
+    "source": "https://decisions.example.org/servicea27877987bb7/production"
+  },
+  "receipt_sha256": "fa91a043ae17561c819f157853061dfe91cb3de9305609051d8066004b5031da",
+  "scored": 300,
+  "seconds": 2.6165060000057565,
+  "snapshot": "298b06fc33ec71c106cea3f16047609978d3eee9fb91ab5c28cd488ffb6b7ed1"
+}

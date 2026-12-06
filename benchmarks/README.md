@@ -90,6 +90,12 @@ For a replay following an interrupted attempt, pass the prior scratch root
 with `--prepared-from` to reuse its matching roster's portable starting
 artifacts. The runner hashes those inputs before and after timing.
 
+Use the `confirmation-optimized` phase to replay the follow-up's independent
+roster. The commands and thresholds are the same. The instrumented
+replication also records copy, reopen, first lookup, and host CPU counters.
+Its replay script and stage summarizer are under
+[diagnostic replication](evidence/serial-performance/diagnostic-replication).
+
 ## Optional live pilots
 
 The live handoff needs a signed-in Codex CLI and a Claude Code CLI. Claude

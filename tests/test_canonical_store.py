@@ -82,6 +82,25 @@ class TestCanonicalCli(CanonicalStoreCase):
         self.assertIsNotNone(restored)
         self.assertEqual("bundle-survival-canary", restored["content"])
 
+    def test_rebuild_reads_legacy_crlf_sources_and_links_in_large_bundle(self):
+        canonical = self.root / "large-legacy"
+        canonical.mkdir()
+        for number in range(128):
+            (canonical / f"{number:03}.md").write_bytes(
+                f'---\r\ntitle: "Legacy {number}"\r\n---\r\nPlain body\r\n'.encode("utf-8")
+            )
+        (canonical / "sourced.md").write_bytes(
+            b'---\r\ntitle: "Sourced"\r\n---\r\nRead [[Legacy 1]]\r\n\r\n'
+            b'# Citations\r\n[1] https://example.org/source\r\n'
+        )
+        restored = self.rebuild(canonical, self.root / "large-legacy.db")
+        matched = restored.get_by_title("Sourced")
+        self.assertEqual(1, len(matched))
+        self.assertEqual("Read [[Legacy 1]]", matched[0]["content"])
+        self.assertEqual(["https://example.org/source"], matched[0]["sources"])
+        self.assertIsNotNone(restored.get_by_title("Legacy 1")[0]["id"])
+        self.assertIn("Legacy 1", [item["title"] for item in restored.related(matched[0]["id"])])
+
     def test_update_delete_restore_and_relation_flush_to_bundle(self):
         first = json.loads(
             self.cli("--json", "add", "First", "old value").stdout
@@ -474,6 +493,21 @@ with store.open_canonical_edit(ident) as brain:
             self.assertEqual("three attempts", projection.get(ident)["content"])
         finally:
             projection.close()
+
+    def test_bundle_snapshot_matches_complete_digest_and_respects_byte_budget(self):
+        canonical = self.root / "bounded-scan"
+        canonical.mkdir()
+        notes = {f"{number:03}.md": bytes([number]) * 4000 for number in range(150)}
+        for name, data in notes.items():
+            (canonical / name).write_bytes(data)
+        self.assertEqual(notes, store._bundle_snapshot(canonical))
+        with mock.patch.object(store, "BODY_CORRECTION_SCAN_LIMIT", 1024 * 1024):
+            self.assertEqual(notes, store._bundle_snapshot(canonical))
+            self.assertEqual(store._bundle_state_sha256(canonical), store._hash_bundle_bytes(
+                (name.encode("utf-8"), data) for name, data in notes.items()
+            ))
+            (canonical / "oversize.md").write_bytes(b"x" * 1024 * 1024)
+            self.assertIsNone(store._bundle_snapshot(canonical))
 
     def test_correction_conflict_before_replacement_blocks_automatic_replay(self):
         canonical = self.home / ".secondbrain" / "okf"

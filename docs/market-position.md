@@ -109,6 +109,50 @@ portable artifact. Every arm verifies all 300 cases again after recovery. The
 file-workflow control uses plain Markdown. Obsidian's editor and the hosted
 plans appear in the [documented comparison](#which-tool-fits-which-job).
 
+### Optimized four-round confirmation
+
+On 300 fresh held-out cases, all four workflows verified 1,200/1,200 assignments
+in each phase across the four rounds. All 50 corrections per arm and round
+completed. Compared with Engram, Second Brain used **28% less time for recall**,
+**62% less for 50 corrections**, and **74% less for usable recovery**. It led
+on corrections and recovery in all four rounds, and on recall in three.
+
+Cells show single recall time, time for 50 corrections, and time to the first
+verified recovered answer, in that order.
+
+| Round | Second Brain | Basic Memory | Engram | Plain Markdown |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 30.67 ms / 8.16 s / 0.62 s | 280.56 ms / 17.53 s / 50.33 s | 20.70 ms / 9.50 s / 2.57 s | 7.85 ms / 0.013 s / 0.43 s |
+| 2 | 15.02 ms / 4.01 s / 0.89 s | 327.60 ms / 17.47 s / 69.53 s | 19.92 ms / 10.69 s / 2.97 s | 12.87 ms / 0.021 s / 0.41 s |
+| 3 | 14.07 ms / 3.23 s / 0.74 s | 307.18 ms / 19.92 s / 61.53 s | 22.33 ms / 10.10 s / 2.77 s | 6.80 ms / 0.016 s / 0.26 s |
+| 4 | 12.43 ms / 3.43 s / 0.65 s | 276.56 ms / 18.39 s / 59.30 s | 18.47 ms / 9.04 s / 2.40 s | 9.62 ms / 0.018 s / 0.24 s |
+
+Second Brain was frozen at tree `15556d3530e372e32150fb75024212e9ef13c1a0`. All rounds ran one at a
+time on the same Windows workstation using free local modes. Installation was
+excluded. Basic Memory used preinstalled embedding weights with offline
+package and model access. The same portable formats and tasks were used. The
+first round's recall loss kept the three-metric claim gate open. Earlier runs
+remain available below.
+
+[Confirmation manifest and receipts](../benchmarks/evidence/serial-performance/optimized-confirmation) ·
+[Adjudicated results](../benchmarks/evidence/serial-performance/optimized-confirmation/summary.json) ·
+[Freeze approval](../benchmarks/evidence/serial-performance/optimized-confirmation/freeze-approval.json) ·
+[Replay instructions](../benchmarks/README.md#serial-performance)
+
+### Quiet-start check
+
+The follow-up replay used the same optimized product and roster. Before a
+timed arm could start, the workstation had to meet prespecified CPU and disk
+thresholds over a complete 15-second window. Every arm had up to 120 seconds
+to qualify. In the completed first round, Second Brain recorded 12.31 ms for
+recall, 3.35 s for 50 corrections, and 0.61 s for recovery. Engram recorded
+18.87 ms, 8.99 s, and 3.18 s. All four workflows verified 300/300 in each
+phase. The workstation failed to qualify before timing Basic Memory in
+round 2, so the attempt stopped with four of sixteen arms recorded. The
+all-round timing criterion remains open.
+
+[Eligibility, thresholds, and first-round receipts](../benchmarks/evidence/serial-performance/quiet-start-attempt)
+
 ### Four-round confirmation
 
 On 300 held-out cases, all four workflows verified 1,200/1,200 assignments in
@@ -139,6 +183,21 @@ timing is recorded separately.
 [Interrupted attempt](../benchmarks/evidence/serial-performance/interrupted) ·
 [Replay instructions](../benchmarks/README.md#serial-performance)
 
+### Instrumented replication
+
+A second four-round run replayed the original roster on the same product
+revision. All four workflows again verified 1,200/1,200 assignments in both
+phases. Second Brain took 12.81 ms for recall and 7.21 s for 50 corrections,
+compared with 21.32 ms and 10.72 s for Engram. It led both memory tools in
+each round for both measures. Median recovery was 1.66 s versus 2.79 s.
+Second Brain led both peers in three recovery rounds. In round 2, it took
+3.11 s against Engram's 2.89 s. Copying the Bundle took 2.17 s in that
+round and 0.25–0.55 s in the other three. The stage timings show where the
+time went and leave the cause of the copy variance unresolved.
+
+[Replication records](../benchmarks/evidence/serial-performance/diagnostic-replication) ·
+[Stage timing and host CPU observations](../benchmarks/evidence/serial-performance/diagnostic-replication/stages.csv)
+
 ### Development runs
 
 The baseline ran the four workflows one at a time. Candidate runs reuse
@@ -167,13 +226,20 @@ bounded, unbuffered Windows reads. Probes that retained file handles conflicted
 with replacement, and a directory watcher missed an in-place change while
 the file was still open. Neither probe entered the candidate.
 
+In the later paired pilot, the bounded Windows correction scan and rebuild
+reader brought 50 corrections from 5.67 s to 3.22 s and usable recovery from
+1.23 s to 0.63 s. The verified local tar snapshot took 2.70 s to recover in
+its own pilot compared with 1.45 s for the portable folder. All development
+trials verified the same records. The confirmation retained the folder route.
+[Paired and snapshot pilots](../benchmarks/evidence/serial-performance/follow-up-development)
+
 ### Live handoff and secondary checks
 
-- **MCP correction handoff.** On the timed Second Brain revision, Codex
+- **MCP correction handoff.** On both timed Second Brain revisions, Codex
   captured the synthetic decision and called `brain_update` to correct it.
   Claude Code opened a fresh copy of the Bundle and returned the corrected
   decision with the same Concept ID, source, production scope, and revision.
-  A separate CLI read verified the restored note. [Handoff receipt](../benchmarks/evidence/serial-performance/live-mcp-handoff.json)
+  A separate CLI read verified each restored note. [Original receipt](../benchmarks/evidence/serial-performance/live-mcp-handoff.json) · [Optimized receipt](../benchmarks/evidence/serial-performance/optimized-confirmation/live-mcp-handoff.json)
 - **Codex CLI 0.154.0 and Claude Code 2.1.251.** Each wrote a sourced
   synthetic checkout decision through MCP. After a CLI correction and a
   Bundle copy to a fresh directory, the other host returned two attempts

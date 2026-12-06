@@ -1,0 +1,17 @@
+round,tool,artifact_copy_s,native_open_s,first_lookup_s,usable_recovery_s,mean_host_busy_pct_during_arm
+round-1,basic-memory,0.3254,99.0766,1.1211,100.5236,89.9375
+round-1,engram,0,10.3941,0.0313,10.4257,82.3832
+round-1,markdown,0.3356,0.001,0.0035,0.3404,69.0476
+round-1,second-brain,0.5459,0.1236,1.5659,2.2356,60.2763
+round-2,basic-memory,0.9433,90.0696,0.633,91.6463,91.7061
+round-2,engram,0,2.8583,0.0282,2.8869,62.9849
+round-2,markdown,5.2719,0.0008,0.0031,5.276,28.6112
+round-2,second-brain,2.1716,0.1295,0.8045,3.1058,48.5056
+round-3,basic-memory,0.4435,68.6787,1.0946,70.2171,80.8431
+round-3,engram,0,2.5309,0.025,2.5561,44.541
+round-3,markdown,0.4838,0.0008,0.0038,0.4887,31.9624
+round-3,second-brain,0.298,0.1287,0.6532,1.0801,43.5111
+round-4,basic-memory,0.2787,65.9713,0.8393,67.0894,70.5762
+round-4,engram,0,2.6602,0.0228,2.6833,47.2371
+round-4,markdown,0.2825,0.001,0.0028,0.2865,58.068
+round-4,second-brain,0.2542,0.1326,0.6868,1.0737,39.0056

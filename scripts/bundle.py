@@ -540,18 +540,35 @@ def _restore_manual_relations(brain: SecondBrain, concepts: list,
     )
 
 
-def _build_database(bundle_dir: Path, db_path: Path) -> SecondBrain:
-    """Build and validate one new projection at an unused path."""
-    concepts = []
-    ids_by_path: dict[str, str] = {}
+def _rebuild_markdown_files(bundle_dir: Path):
+    """Read the usual rebuild inputs in order, overlapping small Windows reads."""
+    import store
+
+    entries = []
     for f in sorted(bundle_dir.rglob("*.md")):
         if f.name in ("index.md", "log.md"):
             continue
         rel = f.relative_to(bundle_dir).as_posix()
         if rel.startswith(".git/") or "/.git/" in rel or rel.endswith(".conflict.md"):
             continue
+        entries.append((rel, os.fspath(f)))
+
+    if store._use_parallel_scan(entries):
+        for name, data in store._parallel_bundle_bytes(entries):
+            # Match text-mode universal newline conversion before decryption.
+            yield name.decode("utf-8"), data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    else:
+        for rel, path in entries:
+            yield rel, Path(path).read_text(encoding="utf-8")
+
+
+def _build_database(bundle_dir: Path, db_path: Path) -> SecondBrain:
+    """Build and validate one new projection at an unused path."""
+    concepts = []
+    ids_by_path: dict[str, str] = {}
+    for rel, text in _rebuild_markdown_files(bundle_dir):
         parse_path = rel[len(".trash/"):] if rel.startswith(".trash/") else rel
-        raw = _maybe_decrypt(f.read_text(encoding="utf-8"))
+        raw = _maybe_decrypt(text)
         concept = okf.from_markdown(raw, path=parse_path)
         concept["sb_id"] = concept.get("sb_id") or _uuid()
         path_key = _normalize_relation_path(parse_path)

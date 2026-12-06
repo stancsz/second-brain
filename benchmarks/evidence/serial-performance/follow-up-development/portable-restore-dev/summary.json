@@ -1,0 +1,18 @@
+{
+  "case_seed": 72280,
+  "median_seconds": {
+    "folder": 1.4520599499956006,
+    "snapshot": 2.6997373000049265
+  },
+  "source_sha256": "aa2bd2a4fe67e992f91b204b65fbc536ab4a88549241c11b9cc8e1cb4c2dc3ae",
+  "trial_seconds": {
+    "folder": [
+      1.0139226999890525,
+      1.8901972000021487
+    ],
+    "snapshot": [
+      2.7829686000040965,
+      2.6165060000057565
+    ]
+  }
+}

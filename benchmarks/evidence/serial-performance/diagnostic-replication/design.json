@@ -1,0 +1,34 @@
+{
+  "exact_source_archive": "original-instrumentation.py.gz",
+  "goal": "Separate observations of open, copy and first lookup latency from the original study.",
+  "instrumentation_sha256": "f0525aab8bb8e1ef49c684712a3f727b1fa7f9b01092cbe745729d37cb414848",
+  "orders": [
+    [
+      "second-brain",
+      "basic-memory",
+      "engram",
+      "markdown"
+    ],
+    [
+      "basic-memory",
+      "markdown",
+      "second-brain",
+      "engram"
+    ],
+    [
+      "engram",
+      "second-brain",
+      "markdown",
+      "basic-memory"
+    ],
+    [
+      "markdown",
+      "engram",
+      "basic-memory",
+      "second-brain"
+    ]
+  ],
+  "replay_source_sha256": "8545bf0d776ca564ddac8eede235325b36fa321868d825614ffdd07ca745f125",
+  "revision": "db3ca524527cfed6a3c3768c0cc3943f164b5936",
+  "seed": 928417
+}

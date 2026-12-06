@@ -64,3 +64,15 @@ before timing and froze the product with the detected-edit recovery guard.
 Spot Advisor accepted the guard in consultation
 `cffb58692566497da529957aa8aa775e` and the corrected setup in
 `3e242a79b9cb460780734e297e774f6f`.
+
+## Optimized follow-up
+
+The original confirmation and its diagnostic replication stay separate.
+The follow-up measures the same workflow and endpoints with seed 614833,
+300 fresh cases, and the original four orders and claim threshold. The
+product uses bounded exact Windows reads for correction snapshots and
+for the enumerated rebuild files. All other rebuild steps and portable
+artifacts use the same implementation and format. The local verified tar
+snapshot was slower in the development recovery pilot, so the original
+portable paths remain in use. Advisor accepted the measured code target
+and fresh confirmation in consultation `b92b566a0aae47719cabe8520f1e905d`.

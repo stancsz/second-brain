@@ -1,0 +1,138 @@
+{
+  "cases": 300,
+  "claim_passed": false,
+  "invalid": [],
+  "medians": {
+    "basic-memory": {
+      "corrections_seconds": 32.55665670003509,
+      "first_verified_after_restore_seconds": 80.93166675000248,
+      "recall_median_ms": 372.226
+    },
+    "engram": {
+      "corrections_seconds": 10.718182649987284,
+      "first_verified_after_restore_seconds": 2.785073349994491,
+      "recall_median_ms": 21.317500000000003
+    },
+    "markdown": {
+      "corrections_seconds": 0.016287500046018977,
+      "first_verified_after_restore_seconds": 0.4145517000069958,
+      "recall_median_ms": 8.971
+    },
+    "second-brain": {
+      "corrections_seconds": 7.205540350019874,
+      "first_verified_after_restore_seconds": 1.6578433999966364,
+      "recall_median_ms": 12.8055
+    }
+  },
+  "phase": "confirmation",
+  "round_values": {
+    "basic-memory": {
+      "1": {
+        "corrections_seconds": 46.48622429998068,
+        "first_verified_after_restore_seconds": 100.5236137000029,
+        "recall_median_ms": 391.501
+      },
+      "2": {
+        "corrections_seconds": 42.04491900005087,
+        "first_verified_after_restore_seconds": 91.64627749999636,
+        "recall_median_ms": 400.902
+      },
+      "3": {
+        "corrections_seconds": 23.068394400019315,
+        "first_verified_after_restore_seconds": 70.2170560000086,
+        "recall_median_ms": 352.951
+      },
+      "4": {
+        "corrections_seconds": 21.570922999992035,
+        "first_verified_after_restore_seconds": 67.08942089999618,
+        "recall_median_ms": 280.878
+      }
+    },
+    "engram": {
+      "1": {
+        "corrections_seconds": 18.25034980008786,
+        "first_verified_after_restore_seconds": 10.4257360999909,
+        "recall_median_ms": 32.433
+      },
+      "2": {
+        "corrections_seconds": 10.137387599999784,
+        "first_verified_after_restore_seconds": 2.8868555999943055,
+        "recall_median_ms": 21.277
+      },
+      "3": {
+        "corrections_seconds": 11.298977699974785,
+        "first_verified_after_restore_seconds": 2.5561139000055846,
+        "recall_median_ms": 19.378
+      },
+      "4": {
+        "corrections_seconds": 9.448108300028252,
+        "first_verified_after_restore_seconds": 2.683291099994676,
+        "recall_median_ms": 21.358
+      }
+    },
+    "markdown": {
+      "1": {
+        "corrections_seconds": 0.01793749997159466,
+        "first_verified_after_restore_seconds": 0.3404156000033254,
+        "recall_median_ms": 9.878
+      },
+      "2": {
+        "corrections_seconds": 0.014858499969705008,
+        "first_verified_after_restore_seconds": 5.276039000003948,
+        "recall_median_ms": 9.229
+      },
+      "3": {
+        "corrections_seconds": 0.016609200043603778,
+        "first_verified_after_restore_seconds": 0.48868780001066625,
+        "recall_median_ms": 3.897
+      },
+      "4": {
+        "corrections_seconds": 0.015965800048434176,
+        "first_verified_after_restore_seconds": 0.28652530000545084,
+        "recall_median_ms": 8.713
+      }
+    },
+    "second-brain": {
+      "1": {
+        "corrections_seconds": 13.958667400103877,
+        "first_verified_after_restore_seconds": 2.235590999989654,
+        "recall_median_ms": 14.409
+      },
+      "2": {
+        "corrections_seconds": 6.1868659000174375,
+        "first_verified_after_restore_seconds": 3.105763699990348,
+        "recall_median_ms": 13.05
+      },
+      "3": {
+        "corrections_seconds": 8.22421480002231,
+        "first_verified_after_restore_seconds": 1.080095800003619,
+        "recall_median_ms": 12.561
+      },
+      "4": {
+        "corrections_seconds": 5.359081099988543,
+        "first_verified_after_restore_seconds": 1.0737246000062441,
+        "recall_median_ms": 11.578
+      }
+    }
+  },
+  "wins": {
+    "corrections_seconds": {
+      "all_rounds": true,
+      "improvement_pct": 32.772741561477105,
+      "passed": true,
+      "reference": "engram"
+    },
+    "first_verified_after_restore_seconds": {
+      "all_rounds": false,
+      "improvement_pct": 40.473977103694025,
+      "passed": false,
+      "reference": "engram"
+    },
+    "recall_median_ms": {
+      "all_rounds": true,
+      "improvement_pct": 39.92963527618155,
+      "passed": true,
+      "reference": "engram"
+    }
+  }
+}
