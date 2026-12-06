@@ -11,8 +11,11 @@ from __future__ import annotations
 import os
 import json
 import hashlib
+import sqlite3
 import threading
 import time
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -20,11 +23,15 @@ from pathlib import Path
 DEFAULT_DB_PATH = Path.home() / ".secondbrain" / "brain.db"
 DEFAULT_BUNDLE_PATH = Path.home() / ".secondbrain" / "okf"
 DIRTY_MARKER = ".secondbrain-dirty"
+DIRTY_CONFLICT = "an external edit interrupted the canonical write\n"
 SYNC_MARKER = ".secondbrain-sync"
 PAIR_STATE = ".secondbrain-state.json"
 PAIR_STATE_FORMAT = "secondbrain-pair-state-v1"
 LOCK_TIMEOUT_SECONDS = 30.0
+BODY_CORRECTION_SCAN_LIMIT = 4 * 1024 * 1024
 _LOCK_STATE = threading.local()
+_SCAN_POOL = None
+_SCAN_POOL_LOCK = threading.Lock()
 
 
 class CanonicalStoreError(RuntimeError):
@@ -74,6 +81,9 @@ def resolve_bundle_path(
 def open_brain(
     db_path: str | os.PathLike[str] | None = None,
     bundle_path: str | os.PathLike[str] | None = None,
+    *,
+    _verify_pair: bool = True,
+    read_pair=None,
 ):
     """Open the working index, rebuilding it after a local wipe when possible."""
     from brain import SecondBrain
@@ -110,7 +120,8 @@ def open_brain(
                         "refusing to guess which is newer. Back up both, then rebuild or "
                         "export explicitly."
                     )
-                if state is not None and state != _pair_state(brain, canonical):
+                if (_verify_pair and state is not None
+                        and state != _pair_state(brain, canonical, read_pair)):
                     raise CanonicalStoreError(
                         "the working database and canonical Bundle are out of sync; "
                         "refusing to overwrite either. Restore the paired database or "
@@ -326,42 +337,35 @@ def _database_state(brain) -> dict[str, object]:
     return {"state_sha256": digest.hexdigest(), "counts": counts}
 
 
-def _managed_bundle_files(bundle_path: Path) -> list[Path]:
+def _managed_bundle_entries(bundle_path: Path) -> list[tuple[str, str]]:
     files = []
-    # Prune operational directories before walking them.  In particular, a
-    # concurrent Git commit/rebase can create and remove loose objects while
-    # the receipt is being computed; descending into ``.git`` makes an
-    # otherwise valid sync fail with FileNotFoundError.  These directories are
-    # never canonical Bundle content and are excluded from the digest anyway.
-    for root, directories, filenames in os.walk(bundle_path, topdown=True):
-        directories[:] = [
-            name for name in directories if name not in {".git", ".obsidian"}
-        ]
-        for filename in filenames:
-            path = Path(root) / filename
-            if not path.is_file():
-                continue
-            relative = path.relative_to(bundle_path)
-            posix = relative.as_posix()
-            if (
-                ".git" in relative.parts
-                or posix.endswith(".conflict.md")
-                or path.name in {DIRTY_MARKER, SYNC_MARKER, PAIR_STATE, ".gitignore"}
-                or path.name.startswith(DIRTY_MARKER + ".tmp-")
-                or path.name.startswith(SYNC_MARKER + ".tmp-")
-                or path.name.startswith(PAIR_STATE + ".tmp-")
-                or path.name.startswith(".") and ".tmp-" in path.name
-            ):
-                continue
-            files.append(path)
-    return sorted(files, key=lambda item: item.relative_to(bundle_path).as_posix())
+    pending = [(os.fspath(bundle_path), "")]
+    excluded = {DIRTY_MARKER, SYNC_MARKER, PAIR_STATE, ".gitignore", ".git"}
+    while pending:
+        path, prefix = pending.pop()
+        try:
+            entries = os.scandir(path)
+        except FileNotFoundError:
+            if prefix:
+                raise
+            return []
+        with entries:
+            for entry in entries:
+                name = entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    # Repository and editor state are not part of the Bundle.
+                    if name not in {".git", ".obsidian"}:
+                        pending.append((entry.path, prefix + name + "/"))
+                elif (name not in excluded and not name.endswith(".conflict.md")
+                      and not (name.startswith(".") and ".tmp-" in name)
+                      and entry.is_file()):
+                    files.append((prefix + name, entry.path))
+    return sorted(files)
 
 
-def _bundle_state_sha256(bundle_path: Path) -> str:
+def _hash_bundle_bytes(entries) -> str:
     digest = hashlib.sha256()
-    for path in _managed_bundle_files(bundle_path):
-        relative = path.relative_to(bundle_path).as_posix().encode("utf-8")
-        data = path.read_bytes()
+    for relative, data in entries:
         digest.update(len(relative).to_bytes(8, "big"))
         digest.update(relative)
         digest.update(len(data).to_bytes(8, "big"))
@@ -369,10 +373,94 @@ def _bundle_state_sha256(bundle_path: Path) -> str:
     return digest.hexdigest()
 
 
-def _pair_state(brain, bundle_path: Path) -> dict[str, object]:
+def _read_bundle_chunk(entries):
+    chunks = []
+    for relative, path in entries:
+        descriptor = os.open(path, os.O_RDONLY | os.O_BINARY)
+        try:
+            data = os.read(descriptor, 4097)
+        finally:
+            os.close(descriptor)
+        # Read large files individually so the concurrent queue stays small.
+        if len(data) > 4096:
+            chunks.append((relative.encode("utf-8"), path))
+        else:
+            chunks.append((relative.encode("utf-8"), data))
+    return chunks
+
+
+def _bundle_state_sha256(bundle_path: Path) -> str:
+    entries = _managed_bundle_entries(bundle_path)
+    if os.name != "nt" or len(entries) < 128:
+        def read():
+            for relative, path in entries:
+                with open(path, "rb") as handle:
+                    yield relative.encode("utf-8"), handle.read()
+        return _hash_bundle_bytes(read())
+    # Short note files are I/O-bound on Windows. Keep the exact byte format
+    # and deterministic order while overlapping reads in bounded groups.
+    workers = 6
+    global _SCAN_POOL
+    with _SCAN_POOL_LOCK:
+        if _SCAN_POOL is None:
+            _SCAN_POOL = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="bundle-hash")
+
+    def read():
+        work = iter(entries[start:start + 24] for start in range(0, len(entries), 24))
+        pending = deque(_SCAN_POOL.submit(_read_bundle_chunk, next(work)) for _ in range(workers))
+        while pending:
+            chunk = pending.popleft()
+            batch = next(work, None)
+            if batch is not None:
+                pending.append(_SCAN_POOL.submit(_read_bundle_chunk, batch))
+            for name, data in chunk.result():
+                if isinstance(data, str):
+                    with open(data, "rb") as handle:
+                        data = handle.read()
+                yield name, data
+
+    return _hash_bundle_bytes(read())
+
+
+class ReadProjectionProof:
+    """Reuse a semantic hash only for identical bytes from SQLite's open snapshot."""
+
+    def __init__(self):
+        self.digest = None
+        self.state = None
+
+    @staticmethod
+    def _projection_digest(brain):
+        serialize = getattr(brain.con, "serialize", None)
+        if serialize is None:
+            return None
+        limit = 8 * 1024 * 1024
+        try:
+            page_size = brain.con.execute("PRAGMA page_size").fetchone()[0]
+            pages = brain.con.execute("PRAGMA page_count").fetchone()[0]
+            if page_size * pages > limit:
+                return None
+            data = serialize()
+            return hashlib.sha256(data).digest() if len(data) <= limit else None
+        except (OSError, RuntimeError, sqlite3.Error):
+            return None
+
+    def semantic_state(self, brain):
+        before = self._projection_digest(brain)
+        if before is not None and before == self.digest:
+            return self.state
+        state = _database_state(brain)
+        if before is not None and before == self._projection_digest(brain):
+            self.digest, self.state = before, state
+        else:
+            self.digest, self.state = None, None
+        return state
+
+
+def _pair_state(brain, bundle_path: Path, read_pair=None) -> dict[str, object]:
     return {
         "format": PAIR_STATE_FORMAT,
-        "database": _database_state(brain),
+        "database": _database_state(brain) if read_pair is None else read_pair.semantic_state(brain),
         "bundle_state_sha256": _bundle_state_sha256(bundle_path),
     }
 
@@ -392,11 +480,12 @@ def _validate_existing_pair(brain, bundle_path: Path) -> None:
         )
 
 
-def _write_pair_state(brain, bundle_path: Path) -> None:
+def _write_pair_state(brain, bundle_path: Path, verified_state=None) -> None:
     path = _state_path(bundle_path)
     temporary = path.with_name(path.name + f".tmp-{os.getpid()}")
+    state = verified_state if verified_state is not None else _pair_state(brain, bundle_path)
     temporary.write_text(
-        json.dumps(_pair_state(brain, bundle_path), sort_keys=True, separators=(",", ":")) + "\n",
+        json.dumps(state, sort_keys=True, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
     os.replace(temporary, path)
@@ -411,12 +500,8 @@ def _verify_bundle_projection(brain, bundle_path: Path) -> None:
     """
     import bundle
 
-    temporary = bundle_path.with_name(
-        f".{bundle_path.name}.verify-{os.getpid()}-{time.time_ns()}.db"
-    )
-    rebuilt = None
+    rebuilt = bundle.rebuild_for_verification(bundle_path)
     try:
-        rebuilt = bundle.rebuild(bundle_path, temporary)
         expected = _database_state(brain)
         actual = _database_state(rebuilt)
         if expected != actual:
@@ -425,13 +510,7 @@ def _verify_bundle_projection(brain, bundle_path: Path) -> None:
                 "database/Markdown generation"
             )
     finally:
-        if rebuilt is not None:
-            rebuilt.close()
-        for suffix in ("", "-wal", "-shm", "-journal"):
-            try:
-                Path(str(temporary) + suffix).unlink()
-            except FileNotFoundError:
-                pass
+        rebuilt.close()
 
 
 def _read_pair_state(bundle_path: Path) -> dict[str, object] | None:
@@ -504,6 +583,16 @@ def _export_verified(brain, bundle_path: Path) -> dict:
 
 
 def _flush_locked(brain, bundle_path: Path) -> dict:
+    try:
+        interrupted = _marker_path(bundle_path).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        interrupted = None
+    if interrupted == DIRTY_CONFLICT:
+        raise CanonicalStoreError(
+            "an external edit interrupted the canonical write; automatic recovery "
+            "would overwrite Markdown. Back up the Bundle and reconcile the edited "
+            "files before rebuilding."
+        )
     result = _export_verified(brain, bundle_path)
     _write_pair_state(brain, bundle_path)
     _clear_dirty_marker(bundle_path)
@@ -527,8 +616,92 @@ def recover_if_dirty(brain, bundle_path: str | os.PathLike[str] | None = None) -
     return False
 
 
+def _bundle_snapshot(destination: Path) -> dict[str, bytes] | None:
+    remaining = BODY_CORRECTION_SCAN_LIMIT
+    files = {}
+    for relative, path in _managed_bundle_entries(destination):
+        with open(path, "rb") as handle:
+            if os.fstat(handle.fileno()).st_size > remaining:
+                return None
+            data = handle.read()
+        remaining -= len(data)
+        if remaining < 0:
+            return None
+        files[relative] = data
+    return files
+
+
+def _snapshot_pair(brain, files: dict[str, bytes]) -> dict[str, object]:
+    return {"format": PAIR_STATE_FORMAT, "database": _database_state(brain),
+            "bundle_state_sha256": _hash_bundle_bytes(
+                (relative.encode("utf-8"), data) for relative, data in files.items()
+            )}
+
+
+def _known_body_correction(brain, destination: Path, ident: str):
+    import bundle
+
+    files = _bundle_snapshot(destination)
+    if files is None:
+        _validate_existing_pair(brain, destination)
+        return None
+    receipt = _read_pair_state(destination)
+    if receipt is None:
+        _validate_existing_pair(brain, destination)
+        return None
+    if receipt != _snapshot_pair(brain, files):
+        raise CanonicalStoreError("the working database or canonical Bundle changed since it was "
+                                  "opened; refusing a stale write. Reopen or rebuild before retrying.")
+    correction = bundle.BodyCorrection.prepare(brain, files, ident)
+    return (correction, files) if correction is not None else None
+
+
+def _export_body_correction(brain, destination: Path, prior):
+    import bundle
+
+    if prior is None:
+        return None
+    correction, files = prior
+    updates = correction.render(brain, files)
+    if updates is None:
+        return None
+    encoded = {relative: text.encode("utf-8") for relative, text in updates.items()}
+    if (sum(map(len, files.values())) +
+            sum(len(data) - len(files[relative]) for relative, data in encoded.items())
+            > BODY_CORRECTION_SCAN_LIMIT):
+        return None
+    root = destination.resolve()
+    for relative in updates:
+        path = destination / relative
+        if path.is_symlink() or path.resolve() != root / relative:
+            return None
+        try:
+            current = path.read_bytes()
+        except OSError as exc:
+            raise BundlePairMismatch("canonical Bundle changed before saving the correction") from exc
+        if current != files[relative]:
+            raise BundlePairMismatch("canonical Bundle changed before saving the correction")
+
+    expected = files.copy()
+    for relative, text in updates.items():
+        data = encoded[relative]
+        if data != files[relative]:
+            bundle._atomic_write_text(destination / relative, text)
+            expected[relative] = data
+    # Every unchanged file must still be identical to the fully verified input.
+    # Do not overwrite an outside edit by retrying export after this check fails.
+    try:
+        actual = _bundle_snapshot(destination)
+    except OSError as exc:
+        raise BundlePairMismatch("canonical Bundle changed while saving the correction") from exc
+    if actual != expected:
+        raise BundlePairMismatch("canonical Bundle changed while saving the correction")
+    return _snapshot_pair(brain, actual)
+
+
 @contextmanager
-def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None):
+def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None,
+                       *, content_ident: str | None = None):
     """Make one SQLite mutation durable, serialized, and recoverable.
 
     The marker is written before the caller mutates SQLite. A successful exit
@@ -543,6 +716,7 @@ def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None)
         if previous_defer:
             raise CanonicalStoreError("nested canonical mutations are not supported")
         owns_dirty_marker = False
+        body_correction = None
         # A fail-closed pairing check must happen outside the rollback/reconcile
         # block. If it refuses a manually edited Bundle, never overwrite that
         # edit while handling the refusal.
@@ -553,17 +727,32 @@ def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None)
         if _marker_path(destination).exists():
             _flush_locked(brain, destination)
         elif destination.exists() and any(destination.iterdir()):
-            _validate_existing_pair(brain, destination)
+            if content_ident:
+                body_correction = _known_body_correction(brain, destination, content_ident)
+            else:
+                _validate_existing_pair(brain, destination)
         try:
             _write_dirty_marker(destination)
             owns_dirty_marker = True
             brain._defer_commits = True
             yield
-            result = _export_verified(brain, destination)
+            verified_state = _export_body_correction(brain, destination, body_correction)
+            result = None
+            if verified_state is None:
+                result = _export_verified(brain, destination)
             brain.con.commit()
-            _write_pair_state(brain, destination)
+            if verified_state is None:
+                _write_pair_state(brain, destination)
+            else:
+                _write_pair_state(brain, destination, verified_state)
             _clear_dirty_marker(destination)
             return result
+        except BundlePairMismatch:
+            import bundle
+
+            brain.con.rollback()
+            bundle._atomic_write_text(_marker_path(destination), DIRTY_CONFLICT)
+            raise
         except CanonicalStoreError:
             brain.con.rollback()
             raise
@@ -578,6 +767,21 @@ def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None)
             raise
         finally:
             brain._defer_commits = previous_defer
+
+
+@contextmanager
+def open_canonical_edit(ident: str | None = None):
+    """Open and validate a default-profile write under one uninterrupted Bundle lock."""
+    db_path = resolve_db_path()
+    bundle_path = resolve_bundle_path(db_path)
+    with bundle_lock(bundle_path):
+        # The mutation boundary immediately validates the complete pair.
+        brain = open_brain(db_path, bundle_path, _verify_pair=False)
+        try:
+            with canonical_mutation(brain, bundle_path, content_ident=ident):
+                yield brain
+        finally:
+            brain.close()
 
 
 def replace_canonical(brain, bundle_path: str | os.PathLike[str] | None = None) -> dict:

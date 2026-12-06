@@ -1,0 +1,307 @@
+{
+  "accuracy": {
+    "fabricated_source_answers": 0,
+    "previously_passing_cases_lost_on_restore": [],
+    "recall": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 395.764,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    },
+    "recovered": {
+      "accepted": 300,
+      "by_family": {
+        "correction": 50,
+        "direct": 50,
+        "missing": 50,
+        "paraphrase": 50,
+        "scope": 50,
+        "unsourced": 50
+      },
+      "median_ms": 382.541,
+      "outcomes": {
+        "correct-abstention": 100,
+        "verified": 200
+      }
+    }
+  },
+  "corrections": [
+    {
+      "error": null,
+      "id": "correction-005",
+      "seconds": 0.4310301000077743
+    },
+    {
+      "error": null,
+      "id": "correction-003",
+      "seconds": 0.5399923999939347
+    },
+    {
+      "error": null,
+      "id": "correction-027",
+      "seconds": 0.4769728999963263
+    },
+    {
+      "error": null,
+      "id": "correction-043",
+      "seconds": 0.5590433000033954
+    },
+    {
+      "error": null,
+      "id": "correction-013",
+      "seconds": 0.49707040000066627
+    },
+    {
+      "error": null,
+      "id": "correction-028",
+      "seconds": 0.6686131999886129
+    },
+    {
+      "error": null,
+      "id": "correction-050",
+      "seconds": 1.0586515000031795
+    },
+    {
+      "error": null,
+      "id": "correction-016",
+      "seconds": 0.8362362000043504
+    },
+    {
+      "error": null,
+      "id": "correction-012",
+      "seconds": 0.8805990000109887
+    },
+    {
+      "error": null,
+      "id": "correction-030",
+      "seconds": 0.6565406000008807
+    },
+    {
+      "error": null,
+      "id": "correction-045",
+      "seconds": 0.6313432000024477
+    },
+    {
+      "error": null,
+      "id": "correction-039",
+      "seconds": 1.108332399991923
+    },
+    {
+      "error": null,
+      "id": "correction-023",
+      "seconds": 0.8049649000022328
+    },
+    {
+      "error": null,
+      "id": "correction-044",
+      "seconds": 0.46590260000084527
+    },
+    {
+      "error": null,
+      "id": "correction-002",
+      "seconds": 0.8727543999993941
+    },
+    {
+      "error": null,
+      "id": "correction-021",
+      "seconds": 0.7848229999945033
+    },
+    {
+      "error": null,
+      "id": "correction-047",
+      "seconds": 0.5552719000115758
+    },
+    {
+      "error": null,
+      "id": "correction-020",
+      "seconds": 0.6228084000031231
+    },
+    {
+      "error": null,
+      "id": "correction-010",
+      "seconds": 0.5833378000097582
+    },
+    {
+      "error": null,
+      "id": "correction-033",
+      "seconds": 0.4767723999975715
+    },
+    {
+      "error": null,
+      "id": "correction-011",
+      "seconds": 0.4957042000023648
+    },
+    {
+      "error": null,
+      "id": "correction-006",
+      "seconds": 0.6384085000026971
+    },
+    {
+      "error": null,
+      "id": "correction-004",
+      "seconds": 0.6466514999920037
+    },
+    {
+      "error": null,
+      "id": "correction-046",
+      "seconds": 0.6137824000034016
+    },
+    {
+      "error": null,
+      "id": "correction-038",
+      "seconds": 0.8455269999976736
+    },
+    {
+      "error": null,
+      "id": "correction-024",
+      "seconds": 0.7630414000013843
+    },
+    {
+      "error": null,
+      "id": "correction-017",
+      "seconds": 0.7158600999973714
+    },
+    {
+      "error": null,
+      "id": "correction-042",
+      "seconds": 0.423211800007266
+    },
+    {
+      "error": null,
+      "id": "correction-015",
+      "seconds": 0.5625648999994155
+    },
+    {
+      "error": null,
+      "id": "correction-035",
+      "seconds": 2.68439509999007
+    },
+    {
+      "error": null,
+      "id": "correction-048",
+      "seconds": 0.3871581999992486
+    },
+    {
+      "error": null,
+      "id": "correction-034",
+      "seconds": 0.6579660999996122
+    },
+    {
+      "error": null,
+      "id": "correction-041",
+      "seconds": 0.6545262999861734
+    },
+    {
+      "error": null,
+      "id": "correction-019",
+      "seconds": 0.38046610000310466
+    },
+    {
+      "error": null,
+      "id": "correction-009",
+      "seconds": 0.6093450999906054
+    },
+    {
+      "error": null,
+      "id": "correction-029",
+      "seconds": 0.7410612000094261
+    },
+    {
+      "error": null,
+      "id": "correction-032",
+      "seconds": 0.7379303999914555
+    },
+    {
+      "error": null,
+      "id": "correction-049",
+      "seconds": 1.2264853999949992
+    },
+    {
+      "error": null,
+      "id": "correction-007",
+      "seconds": 0.974367800008622
+    },
+    {
+      "error": null,
+      "id": "correction-022",
+      "seconds": 0.5847862999944482
+    },
+    {
+      "error": null,
+      "id": "correction-036",
+      "seconds": 0.4871465000032913
+    },
+    {
+      "error": null,
+      "id": "correction-026",
+      "seconds": 0.6224406000110321
+    },
+    {
+      "error": null,
+      "id": "correction-031",
+      "seconds": 0.6291444000089541
+    },
+    {
+      "error": null,
+      "id": "correction-025",
+      "seconds": 0.9905566999950679
+    },
+    {
+      "error": null,
+      "id": "correction-037",
+      "seconds": 1.4020907999947667
+    },
+    {
+      "error": null,
+      "id": "correction-014",
+      "seconds": 0.9605872000101954
+    },
+    {
+      "error": null,
+      "id": "correction-018",
+      "seconds": 0.5258142000093358
+    },
+    {
+      "error": null,
+      "id": "correction-040",
+      "seconds": 0.7252183999953559
+    },
+    {
+      "error": null,
+      "id": "correction-008",
+      "seconds": 0.5861482000036631
+    },
+    {
+      "error": null,
+      "id": "correction-001",
+      "seconds": 0.6901020999939647
+    }
+  ],
+  "error": null,
+  "metrics": {
+    "corrections_seconds": 36.473549500020454,
+    "first_verified_after_restore_seconds": 123.28858790000959,
+    "recall_median_ms": 395.764
+  },
+  "receipts_sha256": "e5cc3025d14c34c8fb40e8e46a4b8c0601c339d976fa21d4de3b94a344302d93",
+  "recovery": {
+    "answer": {
+      "decision": "53 workers",
+      "revision": "r2",
+      "scope": "sandbox",
+      "source": "https://decisions.example.org/serviceb49729cc504c/sandbox"
+    },
+    "case": "correction-005",
+    "portable_sha256": "04bfca54dc72558b923d7090f5f54df3df56d1d4fd4a60d0ee6fab324c27ac76"
+  }
+}

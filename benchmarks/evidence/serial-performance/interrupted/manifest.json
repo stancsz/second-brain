@@ -1,0 +1,76 @@
+{
+  "cases": 300,
+  "code_sha256": {
+    "adapters.py": "4d74b9962ea540d90a8da57d39131e0230f09778f87a3dfce1a40d6796d9e14f",
+    "fixtures.py": "92cf38708de09b773cef3ca8ac28f0659c79bf94d8abc7f3776145478a96ba26",
+    "recheck_recovery.py": "c2d67a04b6d85972a84fec00718e504725d80247e64cecea7b5cabc141d74e9e",
+    "run.py": "dabb583aab5d88dd52687ac41821eb93fc88fd71efd6bc6977fe187f3c9c581c",
+    "serial_performance.py": "249a695b0e5ccee76bb25fa3bff2e2dd4539345cf7ea1356abdbc1d1b33db54e"
+  },
+  "orders": [
+    [
+      "second-brain",
+      "basic-memory",
+      "engram",
+      "markdown"
+    ],
+    [
+      "basic-memory",
+      "markdown",
+      "second-brain",
+      "engram"
+    ],
+    [
+      "engram",
+      "second-brain",
+      "markdown",
+      "basic-memory"
+    ],
+    [
+      "markdown",
+      "engram",
+      "basic-memory",
+      "second-brain"
+    ]
+  ],
+  "phase": "confirmation",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.0",
+  "roster_sha256": "b99be4c461f764269cbad5ea6543e8b405ae2c508e0f58e2d29933aaec24e84e",
+  "seed": 928417,
+  "versions": {
+    "basic-memory": {
+      "search": "hybrid; fastembed",
+      "version": "1.0.0"
+    },
+    "engram": {
+      "executable_sha256": "207a1a56d0a277ca4f84427130c5aafbdeddd0f698b246736b54cde9b3c08098",
+      "version": "engram 3.7.2"
+    },
+    "markdown": {
+      "version": "shell-equivalent standard-library vault workflow"
+    },
+    "second-brain": {
+      "product_sha256": {
+        "audit_verifiers.py": "14810ba61cad8542d04b1279d6b71e2661787bff8bc5ca5bb2e5a764c9f25021",
+        "brain.py": "27d9ec326213bb90fe7120ca4517dfdc074ee771ea4ba7146f12affda2f633e6",
+        "brain_cli.py": "27c7605af0bed01b2ef56bee4a11f8e0883f9a85d3233ef4f5d8d253f0131644",
+        "brain_doctor.py": "57ebdd659ec016ddb9314868877a59bfa5d55e8e6f618ac2bf15c87a99304685",
+        "brain_mcp.py": "575758a8b7a4eca3a3249f1de41b39837d0d93c4671585afa4dc3f1b5f6a560c",
+        "bundle.py": "d5f447b2f476aeacf9edd640aa7eea6e7ec3845ae6d507b2f62a25a25eeda7d3",
+        "crypto.py": "c81ef428285c2fc5965dc7506960d5cca3c5be20b788e8b4080f34da343f6ad3",
+        "host_matrix.py": "e529887cc758bdabfb92e067923358c727e32090724907732be10b3897ac78e4",
+        "okf.py": "3a455c8b6cdb15d4d20e7480e62d6776bb900f432cfeade95df5b32e664d9189",
+        "run_corpus.py": "a3870d0fd55b392acb7f05799de965df323255527303155a1c91aab52923a3f2",
+        "select_gap.py": "9893eef9e2a3e8cbd1f4f1704c9d59d8c96c05bdf160be1668606397c084d0d3",
+        "ship_gate.py": "ec64c0b4c2470e4acc0317251cdb99ed10371a91a67b656527c0c52ec885aa36",
+        "storage.py": "6a9d5c77210b8d5690848178553fc07e7e2d86240a2527d11b8e3c75ff69aa9d",
+        "storage_cli.py": "031880ee3d0b87d1f8ecded53e0480b334a5e3f2eea2647649a33df2e148fe49",
+        "store.py": "070958b830d5c9048ae493f25fb5751770af0b8b05ca8ecf1ea3c2eeadec854b",
+        "sync.py": "c8f04884c363a510b7522204c968ac4cc23ac031eaee47482f32f624097f10dc",
+        "validate_skill.py": "18e13c7c3bb512adac92f3bfc3a4593cb21166175e59bc8da8fbfe8e8642f9c9"
+      },
+      "revision": "26606f7f50ebdd5408c83fd043eeaacc46acdba2"
+    }
+  }
+}
