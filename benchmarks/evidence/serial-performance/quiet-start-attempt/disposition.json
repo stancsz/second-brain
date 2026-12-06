@@ -1,0 +1,15 @@
+{
+  "disposition": "Incomplete. Quiet-start eligibility did not pass before timing round 2 Basic Memory.",
+  "planned_arms": 16,
+  "completed_arms": 4,
+  "complete_rounds": 1,
+  "reference_round_1": "Engram had lower times than Basic Memory on all three metrics.",
+  "last_attempted_arm": {
+    "arm": "basic-memory",
+    "eligible": false,
+    "round": "round-2",
+    "terminal": "Host did not qualify before the wait cap"
+  },
+  "approval": "0748feaf9eb7440c8380fa7cbf756ced",
+  "design_sha256": "adca105221f53ab9cb08f82168bdcd4341857655b10ba29300e7a4ade9bb5478"
+}

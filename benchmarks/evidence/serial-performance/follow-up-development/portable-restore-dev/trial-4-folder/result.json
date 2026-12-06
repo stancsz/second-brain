@@ -1,0 +1,13 @@
+{
+  "arm": "folder",
+  "first_verified": {
+    "decision": "58 seconds",
+    "revision": "r2",
+    "scope": "production",
+    "source": "https://decisions.example.org/servicea27877987bb7/production"
+  },
+  "receipt_sha256": "eaaa34748c189517b10581ad02bb79a508e0b46ef1be849daad2648da0b657d5",
+  "scored": 300,
+  "seconds": 1.8901972000021487,
+  "snapshot": null
+}

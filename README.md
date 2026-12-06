@@ -25,16 +25,16 @@ and a stdio MCP server.
 
 | Local workflow | Verified recall / recovery | Single recall ↓ | 50 corrections ↓ | Usable recovery ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| **Second Brain** | 1,200/1,200 · 1,200/1,200 | **20.70 ms** | 18.19 s | **3.77 s** |
-| Basic Memory 1.0.0 (hybrid) | 1,200/1,200 · 1,200/1,200 | 362.85 ms | 27.56 s | 94.90 s |
-| Engram 3.7.2 | 1,200/1,200 · 1,200/1,200 | 31.79 ms | 14.24 s | 3.97 s |
-| Plain Markdown (file control) | 1,200/1,200 · 1,200/1,200 | 15.98 ms | 0.023 s | 0.78 s |
+| **Second Brain** | 1,200/1,200 · 1,200/1,200 | **14.55 ms** | **3.72 s** | **0.70 s** |
+| Basic Memory 1.0.0 (hybrid) | 1,200/1,200 · 1,200/1,200 | 293.87 ms | 17.96 s | 60.42 s |
+| Engram 3.7.2 | 1,200/1,200 · 1,200/1,200 | 20.31 ms | 9.80 s | 2.67 s |
+| Plain Markdown (file control) | 1,200/1,200 · 1,200/1,200 | 8.73 ms | 0.017 s | 0.34 s |
 
-Compared with Engram, Second Brain's median recall took **35% less time**,
-recovery took **5% less**, and 50 corrections took **28% more**. Second Brain
-led both memory tools on all three timings in **2 of 4 rounds**. Times are
-medians across four serial rounds on 300 held-out cases. Plain Markdown is
-the file-workflow control.
+Compared with Engram, Second Brain used **28% less time for recall**,
+**62% less for 50 corrections**, and **74% less for usable recovery**. It led
+on corrections and recovery in all four rounds, and on recall in three.
+Times are medians across four serial rounds on 300 fresh held-out cases.
+Plain Markdown is the file-workflow control.
 
 [Round results and replay](docs/market-position.md#serial-performance) ·
 [Mem0 and agent handoffs](docs/market-position.md#live-handoff-and-secondary-checks) ·
