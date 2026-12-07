@@ -1,8 +1,8 @@
 # Public release checklist
 
-Use this checklist before calling a release production-ready. Keep local,
-GitHub, host, and provider evidence separate; a green local test run does not
-substitute for the other gates.
+Use the local and publication checks for every versioned release. Record host,
+provider, and adoption evidence separately. A release can retain its beta
+scope while production qualification remains open.
 
 ## 1. Local source gate
 
@@ -68,12 +68,31 @@ is recorded.
 
 ## 5. GitHub publication
 
-- [ ] Commit only the intended source, docs, tests, workflows, and assets.
-- [ ] Push the intended branch/tag and verify the exact remote commit.
-- [ ] Confirm GitHub Actions is green on the published commit.
-- [ ] Confirm Pages is enabled and inspect the rendered public URL.
-- [ ] Confirm the tagged release contains the source archive and SHA-256 sums.
-- [ ] Link the compatibility report and known limitations from the release notes.
+- [ ] Match the Python package version, changelog, and intended tag. Agree on
+      the public beta or production scope before drafting the notes.
+- [ ] Run the local source gate and `python examples/recover_decision.py` on
+      the exact PR candidate. Check both README renders and replay any cited
+      benchmark receipts. Record observed host and provider results separately.
+- [ ] Merge to `main` through the reviewed PR. Fetch `origin/main` and verify
+      the exact merged commit and its tested tree.
+- [ ] Build `second-brain-v<VERSION>.tar.gz` with `git archive` at the merged
+      SHA and a `second-brain-v<VERSION>/` prefix. Extract it in a fresh
+      directory, then build the wheel with `python -m pip wheel --no-deps`.
+      Keep all outputs outside the checkout.
+- [ ] Run the recovery example from the extracted source. Install the wheel
+      in a new virtual environment, verify the package version and exercise
+      the installed `brain` CLI against synthetic data. Generate
+      `SHA256SUMS` for the archive and wheel.
+- [ ] Create an annotated version tag on the verified merge commit. Push only
+      that tag and check its peeled remote SHA. GitHub Actions does not publish
+      the release.
+- [ ] Create a GitHub draft with `gh release create --draft --verify-tag`
+      and attach the source archive, wheel and `SHA256SUMS`. Include upgrade
+      instructions, measured changes, gaps and links to the evidence. Verify
+      the draft attachments and tag before publishing as Latest.
+- [ ] Download the published assets into a clean directory, match the downloaded
+      bytes against `SHA256SUMS`, then repeat the source demo and installed CLI
+      check. Verify the canonical Issues board and both feedback entry points.
 
 ## 6. Adoption and SaaS proof
 
@@ -88,3 +107,20 @@ is recorded.
 
 See [PROJECT_REVIEW.md](./PROJECT_REVIEW.md) for the current scorecard and
 [OPEN_SOURCE_SAAS.md](./OPEN_SOURCE_SAAS.md) for the commercial boundary.
+
+## Upgrade and rollback
+
+1. Stop agents and hooks using the profile. Record the installed version and
+   its profile paths. Back up the complete Markdown Bundle and its paired
+   database together while idle, including any SQLite sidecars. Keep any
+   encryption key in its existing secure backup. See the
+   [verified snapshot guide](../references/storage.md).
+2. Install the new wheel in a new virtual environment or unpack the new
+   source alongside the old install. Use `--db` and `--bundle` to point
+   the new tool at a disposable copy first. Run the recovery example, then
+   check a known Concept's ID, content and source in that copy.
+3. Point the agent at the new install only after the copy passes. To roll
+   back, stop consumers, keep the upgraded files, and reopen a separate copy
+   of the pre-upgrade pair with the previous version. Confirm the original
+   Concept and repoint the host to that verified profile. Review any later
+   edits before importing them into the rolled-back store.

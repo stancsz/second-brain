@@ -15,6 +15,7 @@ Start with the documents that describe the current, tested product:
    guarantees.
 7. [Public release checklist](./RELEASE_CHECKLIST.md) — local, host, provider,
    GitHub, and SaaS proof gates.
+8. [Command guide](./USAGE.md) — CLI, MCP, Obsidian exchange, sync, and backups.
 
 `index.html` and `assets/` are the static GitHub Pages site. The Pages workflow
 publishes only those public files; it does not upload the internal design notes.
