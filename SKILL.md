@@ -113,10 +113,14 @@ Save a private incident note in a local temporary diagnostics directory, outside
 the Bundle and repository. Record the version, host, failing action, expected
 result, actual result, and a minimal synthetic reproduction when available.
 
-Prepare an issue draft with only the diagnostics needed to reproduce the
-failure. Replace note text, transcripts, absolute paths, machine identifiers,
-credentials and tokens with placeholders. Keep databases, Bundles, keys and raw
-logs local. Offer to submit the draft to the
+Write the public issue draft from scratch. Include the version, platform,
+generic reproduction steps, expected behavior, and the error category or exit
+status. Keep the raw output in the private incident. Use placeholders such as
+`<scratch-directory>` instead of absolute paths. Before showing the public
+draft, check that it includes no original note text, transcripts, machine
+identifiers, credentials, tokens, or absolute paths. If that check fails,
+remove the sensitive text and check again. Keep any unverified draft local.
+Offer to submit the redacted draft to the
 [Second Brain Issues board](https://github.com/stancsz/second-brain/issues).
 With the user's authorization, check for duplicates, submit the redacted draft
 through authenticated `gh`, and record the returned URL in the local incident
