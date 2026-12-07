@@ -1,6 +1,6 @@
 # Second Brain · 长脑子
 
-[English](README.md) · [快速体验](#恢复一条决策) · [安装](#安装) · [v0.4.0 发布](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
+[English](README.md) · [竞品对比](#竞品对比) · [快速体验](#恢复一条决策) · [安装](#安装) · [v0.4.0 发布](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
 
 换一个编程 Agent，接手的人可能照搬旧决策，却找不到后来改了什么、依据在哪里。
 **Second Brain 让接手的 Agent 从你自己的 Markdown 文件里恢复修正后的决策和来源。**
@@ -8,6 +8,8 @@
 本地核心使用 MIT 许可证，支持 Python 3.10+，无需账号或模型 API 密钥。Markdown 保存原始记录，SQLite 索引可以从这些文件重建。
 
 ## 竞品对比
+
+### 本地性能实测
 
 | 本地工具 | 检索 / 恢复正确数 | 单次检索 ↓ | 50 次修正 ↓ | 恢复到可用 ↓ |
 | --- | ---: | ---: | ---: | ---: |
@@ -18,7 +20,22 @@
 
 在 Windows 上串行跑了四轮，每轮使用 300 个留出的合成用例。表中为中位耗时，越低越好。相比 Engram，Second Brain **检索少用 28% 时间**、**50 次修正少用 62%**、**恢复到可用少用 74%**。修正和恢复四轮都领先两款同类工具，检索领先三轮。空闲条件复测完成了一轮。纯 Markdown 文件对照组耗时最短。
 
-[各轮成绩、局限与复现（英文）](docs/market-position.md#serial-performance) · [Obsidian、Mem0 与付费方案（英文）](docs/market-position.md#which-tool-fits-which-job)
+[首轮实测与恢复复查（英文）](docs/market-position.md#practical-benchmark) · [各轮成绩、空闲复测与复现方法（英文）](docs/market-position.md#serial-performance)
+
+### 产品与费用对比
+
+| 产品 | 适用场景 | 存储与费用 | 参与实测 |
+| --- | --- | --- | --- |
+| **Second Brain** | 换编程 Agent 后找回修正过的决策和来源 | 本地 Markdown，SQLite 索引可重建。MIT，核心免费，无需账号或模型密钥。 | 是 |
+| Basic Memory | 建立 Agent 可查询的 Markdown 知识图谱 | 本地 Markdown，本地版免费，可选托管云服务。 | 是 |
+| Engram | 通过 MCP、CLI 或终端界面保存和检索开发记录 | 本地 SQLite，支持 JSON 导出。本地版免费，可选云服务。 | 是 |
+| Obsidian | 在桌面或手机上写笔记、建立双向链接 | 本地 Markdown，编辑器免费，可选付费同步和发布。 | — |
+| Mem0 | 通过 SDK 给应用接入记忆 | 开源版可配置模型和存储，也提供托管方案。 | — |
+| Letta | 运行能跨会话保持身份和记忆的 Agent | 提供本地后端，以及免费和付费的托管方案。 | — |
+| Zep | 从时序知识图谱查询历史上下文 | 托管图谱，有免费额度和付费方案。 | — |
+| Notion | 团队协作维护 Wiki、文档和数据库 | 云端工作区，有免费和付费方案。 | — |
+
+[完整工作流、价格与来源（英文）](docs/market-position.md#which-tool-fits-which-job)
 
 ## 恢复一条决策
 

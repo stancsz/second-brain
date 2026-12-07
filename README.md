@@ -1,6 +1,6 @@
 # Second Brain
 
-[简体中文](README.zh.md) · [Quickstart](#recover-a-decision) · [Install](#install) · [Release v0.4.0](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
+[简体中文](README.zh.md) · [Compare](#competitive-comparisons) · [Quickstart](#recover-a-decision) · [Install](#install) · [Release v0.4.0](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
 
 Switch coding agents and the next one may repeat an old decision without knowing what changed or where it came from.
 **Second Brain lets that agent recover the corrected decision and its source from Markdown files you own.**
@@ -8,6 +8,8 @@ Switch coding agents and the next one may repeat an old decision without knowing
 The MIT-licensed local core runs on Python 3.10+ without an account or model API key. Markdown is the canonical store. SQLite is the search index and can be rebuilt from those files.
 
 ## Competitive comparisons
+
+### Measured local performance
 
 | Local workflow | Verified recall / recovery | Single recall ↓ | 50 corrections ↓ | Usable recovery ↓ |
 | --- | ---: | ---: | ---: | ---: |
@@ -18,7 +20,22 @@ The MIT-licensed local core runs on Python 3.10+ without an account or model API
 
 Four serial rounds on Windows with 300 held-out synthetic cases per round. Times are medians, and lower is better. Compared with Engram, Second Brain took **28% less time to recall**, **62% less time for 50 corrections**, and **74% less time to recover**. It led both memory tools in all four correction and recovery rounds and in three recall rounds. The quiet-start replay completed one round. Plain Markdown was the fastest file-workflow control.
 
-[Round results, limits, and replay](docs/market-position.md#serial-performance) · [Obsidian, Mem0, and paid plans](docs/market-position.md#which-tool-fits-which-job)
+[First matched run and recovery recheck](docs/market-position.md#practical-benchmark) · [All serial rounds, quiet-start check, and replay](docs/market-position.md#serial-performance)
+
+### Product and cost comparison
+
+| Product | Best fit | Storage and cost | In the benchmark |
+| --- | --- | --- | --- |
+| **Second Brain** | Recover a corrected decision and its source across coding agents | Local Markdown with a rebuildable SQLite index. MIT, $0, no account or model key for the core. | Yes |
+| Basic Memory | Build an agent-accessible Markdown knowledge graph | Local Markdown. Free local setup and optional managed cloud. | Yes |
+| Engram | Save and recall coding observations through MCP, CLI, or TUI | Local SQLite with JSON export. Free local setup and optional cloud. | Yes |
+| Obsidian | Write and link notes in a desktop or mobile vault | Local Markdown. Free editor with optional paid Sync and Publish. | — |
+| Mem0 | Add memory to an app through an SDK | Configurable models and stores for OSS. Hosted plans available. | — |
+| Letta | Run an agent with a persistent identity and memory | Local backend and free or paid hosted plans. | — |
+| Zep | Query historical context from a temporal graph | Managed graph with free credits and paid tiers. | — |
+| Notion | Collaborate on a team wiki, docs, and databases | Cloud workspace with free and paid plans. | — |
+
+[Detailed workflow and pricing comparison with sources](docs/market-position.md#which-tool-fits-which-job)
 
 ## Recover a decision
 
