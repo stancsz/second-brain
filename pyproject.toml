@@ -17,6 +17,9 @@ encryption = ["cryptography>=41"]
 brain = "brain_cli:main"
 
 [tool.setuptools]
-packages = []
+packages = ["second_brain_data"]
 py-modules = ["brain", "brain_cli", "brain_doctor", "brain_mcp", "bundle", "crypto", "host_matrix", "okf", "storage", "storage_cli", "store", "sync"]
 package-dir = {"" = "scripts"}
+
+[tool.setuptools.package-data]
+second_brain_data = ["schema.sql"]

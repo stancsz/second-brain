@@ -103,7 +103,8 @@ class SecondBrain:
 
     def _ensure_schema(self):
         self._migrate_v21_to_concepts()
-        schema = (Path(__file__).parent / "schema.sql").read_text()
+        schema_path = Path(__file__).with_name("second_brain_data") / "schema.sql"
+        schema = schema_path.read_text(encoding="utf-8")
         self.con.executescript(schema)
         self.con.commit()
 

@@ -32,7 +32,7 @@ Rooms from v1 are gone; they were tags by another name.
 
 Tables: `concepts`, `tags`, `concept_tags` (M:N), `relations` (typed edges),
 `pending_links` (unresolved wikilinks), `concepts_fts` (FTS5), `_meta`.
-Full DDL is `scripts/schema.sql`.
+Full DDL is `scripts/second_brain_data/schema.sql`.
 
 `relations` carries `source ∈ {manual, wikilink, inferred}` with
 `UNIQUE (from_id, to_id, source)` — a manual and a wikilink edge can coexist between

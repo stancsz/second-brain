@@ -23,6 +23,11 @@
 - Both READMEs lead with the comparison and the sourced recovery example.
   GitHub release assets are built and checked locally.
 
+### Fixed
+
+- The Python wheel includes the SQLite schema needed to open a profile or
+  rebuild its index.
+
 ### 主要变更
 
 - MCP 新增 `brain_update`。修正写入 Markdown 后才确认成功。检测到 Markdown
@@ -31,6 +36,7 @@
   分别少 28%、62% 和 74%。修正与恢复四轮领先，检索领先三轮。
 - 中英文 README 加入实测对比和可运行示例。示例核验重建索引后的正文、来源和
   记录 ID。Agent Skill 也补充了本地诊断和脱敏反馈流程。
+- Python wheel 已包含打开配置和重建索引所需的 SQLite schema。
 
 [Upgrade and rollback](docs/RELEASE_CHECKLIST.md#upgrade-and-rollback)
 
