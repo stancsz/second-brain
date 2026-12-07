@@ -1,6 +1,46 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0]
+
+### Added
+
+- `brain_update` lets MCP clients correct a Concept by ID and acknowledges
+  the correction after saving it to the canonical Markdown Bundle.
+- A runnable recovery example checks the corrected text, source, and original
+  Concept ID after rebuilding SQLite from Markdown in a fresh profile.
+- The agent skill now explains how to prepare a redacted, local issue draft
+  and offer to submit it after the user authorizes submission.
+
+### Changed
+
+- Bounded file reads speed up correction and recovery on Windows. In the
+  four-round held-out study, median times were 28%, 62%, and 74% lower than
+  Engram for retrieval, 50 corrections, and usable recovery, respectively.
+  Retrieval led three rounds, and correction and recovery led all four.
+  [Results and limits](docs/market-position.md#optimized-four-round-confirmation)
+- A detected concurrent Markdown edit now stops automatic recovery before
+  recovery can overwrite the edit.
+- Both READMEs lead with the comparison and the sourced recovery example.
+  GitHub release assets are built and checked locally.
+
+### Fixed
+
+- The Python wheel includes the SQLite schema needed to open a profile or
+  rebuild its index.
+
+### 主要变更
+
+- MCP 新增 `brain_update`。修正写入 Markdown 后才确认成功。检测到 Markdown
+  同时被外部修改时，自动恢复会停止并保留修改。
+- Windows 上的修正和恢复加速。相较 Engram，检索、50 次修正和恢复的中位耗时
+  分别少 28%、62% 和 74%。修正与恢复四轮领先，检索领先三轮。
+- 中英文 README 加入实测对比和可运行示例。示例核验重建索引后的正文、来源和
+  记录 ID。Agent Skill 也补充了本地诊断和脱敏反馈流程。
+- Python wheel 已包含打开配置和重建索引所需的 SQLite schema。
+
+[Upgrade and rollback](docs/RELEASE_CHECKLIST.md#upgrade-and-rollback)
+
+## Earlier 0.3 series notes
 
 ### Added
 - Portable Agent Skills metadata and setup guidance for Claude Code, Codex,

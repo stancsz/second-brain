@@ -104,6 +104,28 @@ When a Claude recall hook injects a `second-brain — possibly relevant notes` b
 - Never create an external issue, push data, or change remote state without the user's authorization.
 - Keep routine activity quiet: one short save summary, no hook narration, and no status message when nothing was recalled or saved.
 
+## Report a failed operation
+
+When a command fails, an MCP response reports an error, or the result cannot
+be verified, explain the failure and continue any safe recovery steps. Run
+`python <skill_root>/scripts/brain_doctor.py --json` for a read-only status report.
+Save a private incident note in a local temporary diagnostics directory, outside
+the Bundle and repository. Record the version, host, failing action, expected
+result, actual result, and a minimal synthetic reproduction when available.
+
+Write the public issue draft from scratch. Include the version, platform,
+generic reproduction steps, expected behavior, and the error category or exit
+status. Keep the raw output in the private incident. Use placeholders such as
+`<scratch-directory>` instead of absolute paths. Before showing the public
+draft, check that it includes no original note text, transcripts, machine
+identifiers, credentials, tokens, or absolute paths. If that check fails,
+remove the sensitive text and check again. Keep any unverified draft local.
+Offer to submit the redacted draft to the
+[Second Brain Issues board](https://github.com/stancsz/second-brain/issues).
+With the user's authorization, check for duplicates, submit the redacted draft
+through authenticated `gh`, and record the returned URL in the local incident
+note. Use the [private security channel](SECURITY.md) for suspected vulnerabilities.
+
 ## Obsidian exchange
 
 Export one Markdown file per Concept:

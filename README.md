@@ -1,27 +1,15 @@
-# second-brain
+# Second Brain
 
-<p align="center"><img src="docs/assets/second-brain-mark.svg" alt="Second Brain: connected, user-owned memory files" width="460"></p>
+[简体中文](README.zh.md) · [Compare](#competitive-comparisons) · [Quickstart](#recover-a-decision) · [Install](#install) · [Release v0.4.0](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
 
-[Official site](https://stancsz.github.io/second-brain/) · [Competitive comparisons](#competitive-comparisons) · [Full market report](docs/market-position.md) · [Unpublished research draft (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Product and research values](#product-and-research-values) · [简体中文](README.zh.md)
+Switch coding agents and the next one may repeat an old decision without knowing what changed or where it came from.
+**Second Brain lets that agent recover the corrected decision and its source from Markdown files you own.**
 
-**One memory for Claude, Codex, Gemini, OpenCode, and Cline — stored as files you own.**
-
-[![CI](https://github.com/stancsz/second-brain/actions/workflows/ci.yml/badge.svg)](https://github.com/stancsz/second-brain/actions/workflows/ci.yml)
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-validated-1f6feb)](https://agentskills.io/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-151713)](LICENSE)
-
-`second-brain` is a local-first knowledge graph for AI agents. Its canonical
-store is an OKF-flavoured Markdown Bundle; SQLite is a disposable search index.
-The same memory is available through an Agent Skill, a command-line interface,
-and a stdio MCP server.
-
-> **Beta, with evidence.** The package, local engine, MCP subprocess, Obsidian
-> format behaviour, snapshot/restore path, and regression suite are checked in.
-> Live activation in every agent host and live cloud-provider accounts are not
-> yet part of CI. See the [compatibility matrix](docs/COMPATIBILITY.md).
+The MIT-licensed local core runs on Python 3.10+ without an account or model API key. Markdown is the canonical store. SQLite is the search index and can be rebuilt from those files.
 
 ## Competitive comparisons
+
+### Measured local performance
 
 | Local workflow | Verified recall / recovery | Single recall ↓ | 50 corrections ↓ | Usable recovery ↓ |
 | --- | ---: | ---: | ---: | ---: |
@@ -30,408 +18,73 @@ and a stdio MCP server.
 | Engram 3.7.2 | 1,200/1,200 · 1,200/1,200 | 20.31 ms | 9.80 s | 2.67 s |
 | Plain Markdown (file control) | 1,200/1,200 · 1,200/1,200 | 8.73 ms | 0.017 s | 0.34 s |
 
-Compared with Engram, Second Brain used **28% less time for recall**,
-**62% less for 50 corrections**, and **74% less for usable recovery**. It led
-on corrections and recovery in all four rounds, and on recall in three.
-Times are medians across four serial rounds on 300 fresh held-out cases.
-Plain Markdown is the file-workflow control.
+An earlier pre-release build of Second Brain ran four serial rounds on Windows, with 300 held-out synthetic cases per round. Times are medians, and lower is better. Compared with Engram, Second Brain took **28% less time to recall**, **62% less time for 50 corrections**, and **74% less time to recover**. It led both memory tools in all four correction and recovery rounds and in three recall rounds. The quiet-start replay completed one round. Plain Markdown was the fastest file-workflow control.
 
-[Round results and replay](docs/market-position.md#serial-performance) ·
-[Mem0 and agent handoffs](docs/market-position.md#live-handoff-and-secondary-checks) ·
-[Obsidian, Letta, Zep, Notion, and pricing](docs/market-position.md#which-tool-fits-which-job)
+[First matched run and recovery recheck](docs/market-position.md#practical-benchmark) · [All serial rounds, quiet-start check, and replay](docs/market-position.md#serial-performance)
 
-## Why this exists
+### Product and cost comparison
 
-Ask one agent to remember an architectural decision, switch tools, and the next
-agent usually starts cold. Hosted memory products solve that by putting another
-vendor between you and your own history.
+| Product | Best fit | Storage and cost | In the benchmark |
+| --- | --- | --- | --- |
+| **Second Brain** | Recover a corrected decision and its source across coding agents | Local Markdown with a rebuildable SQLite index. MIT, $0, no account or model key for the core. | Yes |
+| Basic Memory | Build an agent-accessible Markdown knowledge graph | Local Markdown. Free local setup and optional managed cloud. | Yes |
+| Engram | Save and recall coding observations through MCP, CLI, or TUI | Local SQLite with JSON export. Free local setup and optional cloud. | Yes |
+| Obsidian | Write and link notes in a desktop or mobile vault | Local Markdown. Free editor with optional paid Sync and Publish. | No |
+| Mem0 | Add memory to an app through an SDK | Configurable models and stores for OSS. Hosted plans available. | No |
+| Letta | Run an agent with a persistent identity and memory | Local backend and free or paid hosted plans. | No |
+| Zep | Query historical context from a temporal graph | Managed graph with free credits and paid tiers. | No |
+| Notion | Collaborate on a team wiki, docs, and databases | Cloud workspace with free and paid plans. | No |
 
-`second-brain` takes the opposite approach:
+[Detailed workflow and pricing comparison with sources](docs/market-position.md#which-tool-fits-which-job)
 
-- **Files are truth.** Notes remain inspectable Markdown with stable IDs and
-  wikilinks. Exported OKF Markdown uses LF line endings so synced Bundle diffs
-  stay stable across platforms.
-- **Agents are clients.** Claude, Codex, Gemini, OpenCode, and Cline share the
-  same open skill package; MCP-capable clients can call the same brain over
-  JSON-RPC. Host activation evidence is tracked explicitly below.
-- **Indexes are replaceable.** Delete SQLite, rebuild it from the Bundle, and
-  continue.
-- **Writes are paired.** Supported CLI/MCP mutations flush Markdown before they
-  report success; a lock, receipt, and crash journal refuse stale or mixed
-  generations instead of guessing.
-- **Storage stays yours.** Git handles bidirectional sync. Immutable snapshots
-  can go to local disk, rclone providers, PostgreSQL, or Supabase.
-- **No account is required.** The Python core uses the standard library.
+## Recover a decision
 
-## Install the skill
+Give your agent this task: “Save the Atlas storage decision with its source, correct it, then recover the corrected decision after rebuilding the search index.”
 
-Install one package for all five target hosts with the open Agent Skills
-installer:
+With Git and Python 3.10+ installed, clone the release and run the example. From an existing checkout, run the last line.
 
-```bash
-npx skills add stancsz/second-brain \
-  --skill second-brain --global --copy -y \
-  --agent claude-code codex gemini-cli opencode cline
-```
-
-The installer accepts all five host names and the package validates locally and
-with the official Agent Skills validator. That proves installation/package
-compatibility—not native activation inside each host. Host application
-activation remains a manual smoke test until the project has a maintained
-host-version matrix.
-
-In a Windows smoke using this exact command, the installer materialized copies
-under `.agents/skills/second-brain` and `.claude/skills/second-brain`. That is
-useful package-install evidence; it does not prove that Gemini CLI, OpenCode,
-or Cline will discover the skill in their current native configuration.
-
-The copied `.agents` skill was then run from its installed path in an isolated
-home: `add --json` created a Concept and `search --json` retrieved it. This
-proves the package remains executable after copying; it is still not a native
-host handshake.
-
-Prefer a plain clone, or only want the CLI?
-
-```bash
-git clone https://github.com/stancsz/second-brain.git
+```sh
+git clone --branch v0.4.0 --depth 1 https://github.com/stancsz/second-brain.git
 cd second-brain
-python scripts/brain_cli.py add "Atlas storage decision" \
-  "Markdown is canonical; SQLite is rebuilt from it." \
-  --collection Decisions --tags atlas,architecture
-python scripts/brain_cli.py search "Why SQLite?"
+python examples/recover_decision.py
 ```
 
-Install the Python CLI from a checkout or package index with `pip install .`;
-this installs the `brain` command and has no third-party runtime dependencies.
-To enable encryption, install the optional extra with `pip install '.[encryption]'`
-(or `pip install 'second-brain-cli[encryption]'` after publication). The extra
-installs the optional `cryptography` Fernet backend.
+The example uses two temporary profiles. It saves an initial decision, corrects it, and copies only its Markdown Bundle to the second profile. A fresh CLI process rebuilds SQLite and checks the corrected text, source and original ID.
 
-Data is created under `~/.secondbrain/`. Use `--db PATH` to isolate a different
-brain.
-
-## What works where
-
-| Surface | Claude Code | Codex | Gemini CLI | OpenCode | Cline |
-|---|---:|---:|---:|---:|---:|
-| Agent Skill package | package-validated | package-validated | documented target + MCP registration smoke | documented target + MCP registration smoke | documented target + MCP registration smoke |
-| Local stdio MCP server | registration/health smoke on Claude Code 2.1.146 | registration smoke on Codex 0.87.0 | registration smoke on Gemini CLI 0.26.0 | registration smoke on OpenCode 1.15.10 | registration smoke on Cline 3.0.51 |
-| Lifecycle hooks / task checkpoints | capture/recall tested | project Stop checkpoint; live handshake pending | — | — | — |
-
-“Subprocess protocol-tested” means the repository launches the MCP subprocess
-and exercises `initialize`, `tools/list`, `brain_add`, and `brain_search` in an
-isolated home. The named registration smokes additionally exercise a host CLI
-configuration parser; neither level proves a model-backed fresh-session
-handshake. The [evidence matrix](docs/COMPATIBILITY.md) separates repo tests,
-package validation, parser smokes, and live-host gaps.
-
-For host-specific skill paths, MCP configuration, and the fresh-session test,
-see [HOST_SETUP.md](docs/HOST_SETUP.md).
-Run `python scripts/host_matrix.py --json` for a content-free package/MCP
-readiness report covering all five named hosts. It marks native host launch as
-a separate manual gate; it does not pretend that a repository test operated a
-proprietary host UI.
-
-Claude Code users can optionally install the included `Stop`, `PreCompact`, and
-`UserPromptSubmit` hooks:
-
-```bash
-bash install.sh
-```
-
-The installer merges settings instead of replacing them. Review any lifecycle
-hook before enabling it; conversation capture is sensitive data.
-
-### Project task checkpoints
-
-This repository includes `AGENTS.md` and `CLAUDE.md` instructions for saving a
-concise Second Brain `Work` concept before an agent finishes substantive work.
-The note records an estimated completion percentage, accomplishments,
-remaining work or blockers, and verification status. Agents search for the same
-task first and update its existing concept when there is a clear match. Raw
-transcripts are never copied into the Brain.
-
-Codex also reads the project hook configuration in `.codex/hooks.json`. Its
-`Stop` and `SubagentStop` hooks ask the agent to complete the checkpoint before
-finishing. Review and trust the project hook when Codex prompts. Other hosts
-follow the project instructions when they load them, but do not inherit a
-portable Stop hook; lifecycle hook APIs differ by host.
-
-For host paths, MCP setup, and verification details, see
-[Host setup](docs/HOST_SETUP.md) and [Compatibility](docs/COMPATIBILITY.md).
-
-## Core workflow
+Example output, with an ID generated during your run:
 
 ```text
-Claude / Codex / Gemini / OpenCode / Cline
-                 │
-        Agent Skill · MCP · CLI
-                 │
-        OKF Markdown Bundle       ← canonical
-          ├── SQLite FTS index    ← rebuildable
-          ├── git history         ← bidirectional sync
-          └── snapshots           ← one-way restore mirrors
+Atlas storage decision
+Markdown is the source of truth. SQLite is the search index.
+Source: https://example.com/decisions/atlas
+Verified the same Concept ID after rebuilding SQLite: <generated ID>
 ```
 
-Useful commands:
+[Runnable example](examples/recover_decision.py) · [Recorded Codex-to-Claude MCP handoff](benchmarks/evidence/serial-performance/optimized-confirmation/live-mcp-handoff.json)
 
-```bash
-# Capture and recall
-python scripts/brain_cli.py add "Decision" "Use customer-owned storage" --tags decision
-python scripts/brain_cli.py search "customer storage"
-python scripts/brain_cli.py show <id-or-title>
+## Install
 
-# Organize and connect
-python scripts/brain_cli.py list --collection Decisions --sort updated
-python scripts/brain_cli.py relate <from-id> <to-id> --type references
-python scripts/brain_cli.py traverse <id> --depth 2
+- **Agent Skill or MCP:** Use the [host setup guide](docs/HOST_SETUP.md) for Claude Code, Codex, Gemini CLI, OpenCode, and Cline. It includes the native paths, configuration, and how to verify discovery in a fresh session.
+- **CLI only:** Run `python -m pip install .` from the release checkout in a virtual environment, or install the wheel from the [release assets](https://github.com/stancsz/second-brain/releases/tag/v0.4.0). Run `brain --help` to check the installation. The [command guide](docs/USAGE.md) covers profile paths, backup, restore, and rollback preparation.
 
-# Recoverable lifecycle
-python scripts/brain_cli.py delete <id>
-python scripts/brain_cli.py restore <id>
-python scripts/brain_cli.py summary
+The Windows installer smoke copied the skill into `.agents` and `.claude`. The isolated `.agents` copy passed CLI save and search. Native skill discovery for Gemini CLI, OpenCode, and Cline remains unverified. The recorded cross-client handoff used Codex and Claude Code. Obsidian import/export is tested at the Markdown format level. Live provider verification varies by backend. [Compatibility and evidence](docs/COMPATIBILITY.md)
+
+## Work with your files
+
+```mermaid
+flowchart TD
+    A["Agent Skill, MCP, or CLI"] --> B["Markdown Bundle"]
+    B -->|Rebuild after index loss| C["SQLite search index"]
+    B -->|Save a recovery copy| D["Verified snapshot"]
 ```
 
-Run `python scripts/brain_cli.py --help` for the complete command set, including
-point-in-time and affect-aware recall, distillation, archival, and brain merge.
+- [Correct and retrieve a decision through CLI or MCP](docs/USAGE.md#core-workflow)
+- [Exchange Markdown with Obsidian](docs/USAGE.md#obsidian-compatibility)
+- [Sync through Git](docs/USAGE.md#git-sync) or [back up and restore a verified snapshot](references/storage.md)
+- [Protect private notes before remote sync](docs/USAGE.md#security-before-remote-sync)
 
-For a content-free install and pairing report, run the read-only doctor:
+## Evidence and feedback
 
-```bash
-python scripts/brain_doctor.py --json
-```
+See the [benchmark replay instructions](benchmarks/README.md), [North Star](NORTHSTAR.md), and [unpublished research draft](paper/main.pdf). Check [what changed in v0.4.0](CHANGELOG.md) and the [upgrade and rollback procedure](docs/RELEASE_CHECKLIST.md#upgrade-and-rollback) before changing a working installation.
 
-It checks the package, MCP protocol, storage surface, journals, and paired
-database/Bundle digests without opening a writable database or printing note
-contents. Add `--strict` when an uninitialized brain should fail the check.
-
-## MCP
-
-Run the dependency-free stdio server:
-
-```bash
-python /absolute/path/to/second-brain/scripts/brain_mcp.py
-```
-
-Register that command using your host's MCP configuration shape. The common
-payload is:
-
-```json
-{
-  "mcpServers": {
-    "second-brain": {
-      "command": "python",
-      "args": ["/absolute/path/to/second-brain/scripts/brain_mcp.py"]
-    }
-  }
-}
-```
-
-The server and CLI share the same local store. Use `brain_update` with a Concept
-ID and replacement body. The call acknowledges the correction after saving
-it to the canonical Markdown Bundle. Diagnostics use `stderr`; JSON-RPC uses
-`stdout`.
-
-## Obsidian compatibility
-
-Export one Markdown file per Concept:
-
-```bash
-python scripts/brain_cli.py export --format markdown --output ./MyVault
-```
-
-Import a vault recursively (`.md` and `.markdown`):
-
-```bash
-python scripts/brain_cli.py import ./MyVault --merge
-```
-
-Repository tests cover YAML frontmatter, CRLF input, recursive folders,
-`[[alias|label]]`, heading/block fragments, wikilink/manual-relation coexistence,
-and OKF manual-relation rebuild. Nested relative note paths (including
-`.markdown`) are preserved through the namespaced `sb_obsidian_path` extension.
-This is **level-2-format progress**, not a native Obsidian plugin or live
-two-way sync. Unknown top-level YAML blocks are preserved through the
-namespaced `sb_obsidian_frontmatter` extension, but the importer does not
-interpret every YAML type and path-qualified links are not resolved by
-basename. Keep that limitation in mind before pointing it at a heavily
-customized vault.
-
-Attachments are deliberately opt-in and remain outside the canonical memory
-model. To mirror non-Markdown files from an existing vault during export:
-
-```bash
-python scripts/brain_cli.py export --format markdown --output ./MyVault \
-  --attachments-from ./OriginalVault
-```
-
-The mirror rejects symlinks and conflicting destination files; it is not a
-cross-device attachment sync protocol.
-
-## Git sync
-
-The OKF Bundle is the bidirectional synchronization spine:
-
-```bash
-python scripts/brain_cli.py sync [--remote <git-remote>]
-python scripts/sync.py ~/.secondbrain/okf <git-remote> ~/.secondbrain/brain.db
-```
-
-Sync exports files, commits, pulls with rebase, parks conflicting Markdown as
-`*.conflict.md`, pushes, then rebuilds SQLite. The generated Bundle `.gitignore`
-blocks key, database, environment-secret, and local pair-state patterns from
-staging. If a pull or rebuild is interrupted, the sync journal makes the Bundle
-authoritative on retry; it never exports the stale pre-pull database over newer
-Markdown.
-
-## Backups: local, S3/GCS/Azure/R2/B2, Postgres, Supabase
-
-Backups are immutable, content-addressed snapshots. They are deliberately
-one-way mirrors, not a concurrent-edit protocol.
-
-Local reference backend:
-
-```bash
-python scripts/brain_cli.py backup --backend local --store ./backups \
-  --bundle ~/.secondbrain/okf
-python scripts/storage_cli.py push --backend local \
-  --store ./backups --bundle ~/.secondbrain/okf
-python scripts/storage_cli.py pull --backend local \
-  --store ./backups --dest ./restored-okf
-python scripts/bundle.py rebuild ./restored-okf ./restored-brain.db
-```
-
-Manage the optional encryption key through the main CLI:
-
-`key init` refuses to overwrite an existing key file.
-
-```bash
-python scripts/brain_cli.py key status
-python scripts/brain_cli.py key init
-```
-
-For a restored brain that should become a normal paired working store, open it
-through the coordinator once (this writes the local pair receipt):
-
-```bash
-python scripts/brain_cli.py --db ./restored-brain.db \
-  --bundle ./restored-okf stats
-```
-
-The low-level `bundle.py rebuild` command remains useful for disposable
-projections, but it intentionally does not claim ownership of a user's paired
-working store.
-
-Any configured [rclone](https://rclone.org/) remote uses the same verified
-snapshot format. This covers S3, GCS, Azure Blob, Cloudflare R2, Backblaze B2,
-MinIO, Wasabi, and many other providers without putting credentials on this
-CLI's command line:
-
-```bash
-python scripts/storage_cli.py push --backend rclone \
-  --remote s3:my-bucket/second-brain --bundle ~/.secondbrain/okf
-```
-
-PostgreSQL and Supabase use an optional lazy adapter:
-
-```bash
-pip install "psycopg[binary]"
-export SECONDBRAIN_POSTGRES_DSN='postgresql://...'
-python scripts/storage_cli.py push --backend postgres \
-  --bundle ~/.secondbrain/okf
-```
-
-Supabase is PostgreSQL here: pass its database connection string through a named
-environment variable with `--dsn-env SUPABASE_DB_URL`. No live cloud account is
-exercised in CI. Exact guarantees and restore behaviour are in
-[references/storage.md](references/storage.md).
-
-For the complete publication and qualification gates, see the
-[public release checklist](docs/RELEASE_CHECKLIST.md).
-
-## Security before remote sync
-
-The local database and ordinary Markdown exports are plaintext. Optional Fernet
-encryption protects Concepts tagged `private` or `psych`, plus `Episode` and
-`RelationshipModel` types, when a key is configured:
-
-```bash
-pip install cryptography
-python scripts/crypto.py init
-export SECONDBRAIN_REQUIRE_ENCRYPTION=1
-```
-
-Set `SECONDBRAIN_REQUIRE_ENCRYPTION=1` **before any remote export or snapshot**.
-Without strict mode and without a configured key, the legacy export path warns
-but can still write sensitive Concepts as plaintext. Remote snapshots preserve
-Bundle bytes; they do not add encryption themselves. As defense in depth, the
-rclone and PostgreSQL/Supabase backends inspect the verified snapshot and refuse
-recognized plaintext private Concepts before any remote I/O. A deliberately
-dangerous `--allow-plaintext-private` override exists for exceptional migrations.
-
-Read [SECURITY.md](SECURITY.md) and the [threat model](docs/THREAT_MODEL.md) before
-using psychological or third-party personal data. Never sync `secret.key`.
-
-## Evidence and development
-
-Reproduce the public release gate:
-
-```bash
-python scripts/validate_skill.py .
-python scripts/run_corpus.py
-python scripts/ship_gate.py
-```
-
-The integrated suite covers the engine, CLI,
-OKF export/rebuild, sync, encryption paths, MCP subprocess, skill packaging,
-Obsidian-format behaviour, and storage snapshots. CI runs on Ubuntu, Windows,
-and macOS with Python 3.10 and 3.14. Optional-crypto and platform-specific tests
-skip when their prerequisite is unavailable.
-
-Project status and remaining gates:
-
-- [Compatibility and evidence](docs/COMPATIBILITY.md)
-- [Independent project review](docs/PROJECT_REVIEW.md)
-- [Security policy](SECURITY.md)
-- [Threat model](docs/THREAT_MODEL.md)
-- [Storage contract](references/storage.md)
-
-## Open-source SaaS direction
-
-The paid-service ideas below are hypotheses, not validated buyer or pricing decisions.
-The open core should remain completely useful offline: format, CLI, SQLite
-projection, MCP, Obsidian path, cryptography, git sync, backup contract, and
-provider adapters. A service could test the difficult operational layer around it:
-
-- device and workspace fleet health;
-- scheduled encrypted snapshots and restore drills;
-- BYOC control plane, RBAC, audit, SSO/SCIM, alerts, and support;
-- team onboarding and migration.
-
-The first offer to test is a paid **Agent Memory Portability Setup** for a
-small AI consultancy, before building a broad hosted platform. The full buyer,
-pricing hypotheses, technical boundary, and 90-day gates are in
-[docs/OPEN_SOURCE_SAAS.md](docs/OPEN_SOURCE_SAAS.md).
-
-## Contributing
-
-Start with an issue that names the user-visible behaviour and evidence required.
-New storage adapters should conform to the snapshot contract rather than making
-their service authoritative. New agent integrations should add a real
-host-version handshake, not only a configuration snippet.
-
-Run the release gate before opening a pull request. Security issues should follow
-[SECURITY.md](SECURITY.md), not a public issue.
-
-MIT licensed. Your knowledge is your intellectual history; keep the files.
-
-## Product and research values
-
-Second Brain gives AI clients access to one local-first memory whose canonical records are inspectable Markdown files; SQLite is a rebuildable search index.
-
-- **User-owned source of truth:** notes can be inspected, edited, copied, and backed up as files.
-- **Interoperable interfaces:** an Agent Skill, CLI, and stdio MCP server use the same underlying bundle.
-- **Recoverability:** the index is derived data and can be rebuilt from canonical files.
-- **Bounded compatibility claims:** this beta does not claim live activation in every agent host or cloud-provider account.
-
-[Unpublished research draft (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex). Not submitted to arXiv; no identifier is claimed.
+For a bug, include the version, OS or host, a minimal synthetic reproduction, and the expected and actual results. `python scripts/brain_doctor.py --json` provides a read-only diagnostic report. Share only relevant, redacted excerpts. [Report an issue](https://github.com/stancsz/second-brain/issues) · [Private security reporting](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
