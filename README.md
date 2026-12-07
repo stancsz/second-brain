@@ -18,7 +18,7 @@ The MIT-licensed local core runs on Python 3.10+ without an account or model API
 | Engram 3.7.2 | 1,200/1,200 · 1,200/1,200 | 20.31 ms | 9.80 s | 2.67 s |
 | Plain Markdown (file control) | 1,200/1,200 · 1,200/1,200 | 8.73 ms | 0.017 s | 0.34 s |
 
-Four serial rounds on Windows with 300 held-out synthetic cases per round. Times are medians, and lower is better. Compared with Engram, Second Brain took **28% less time to recall**, **62% less time for 50 corrections**, and **74% less time to recover**. It led both memory tools in all four correction and recovery rounds and in three recall rounds. The quiet-start replay completed one round. Plain Markdown was the fastest file-workflow control.
+An earlier pre-release build of Second Brain ran four serial rounds on Windows, with 300 held-out synthetic cases per round. Times are medians, and lower is better. Compared with Engram, Second Brain took **28% less time to recall**, **62% less time for 50 corrections**, and **74% less time to recover**. It led both memory tools in all four correction and recovery rounds and in three recall rounds. The quiet-start replay completed one round. Plain Markdown was the fastest file-workflow control.
 
 [First matched run and recovery recheck](docs/market-position.md#practical-benchmark) · [All serial rounds, quiet-start check, and replay](docs/market-position.md#serial-performance)
 
@@ -29,11 +29,11 @@ Four serial rounds on Windows with 300 held-out synthetic cases per round. Times
 | **Second Brain** | Recover a corrected decision and its source across coding agents | Local Markdown with a rebuildable SQLite index. MIT, $0, no account or model key for the core. | Yes |
 | Basic Memory | Build an agent-accessible Markdown knowledge graph | Local Markdown. Free local setup and optional managed cloud. | Yes |
 | Engram | Save and recall coding observations through MCP, CLI, or TUI | Local SQLite with JSON export. Free local setup and optional cloud. | Yes |
-| Obsidian | Write and link notes in a desktop or mobile vault | Local Markdown. Free editor with optional paid Sync and Publish. | — |
-| Mem0 | Add memory to an app through an SDK | Configurable models and stores for OSS. Hosted plans available. | — |
-| Letta | Run an agent with a persistent identity and memory | Local backend and free or paid hosted plans. | — |
-| Zep | Query historical context from a temporal graph | Managed graph with free credits and paid tiers. | — |
-| Notion | Collaborate on a team wiki, docs, and databases | Cloud workspace with free and paid plans. | — |
+| Obsidian | Write and link notes in a desktop or mobile vault | Local Markdown. Free editor with optional paid Sync and Publish. | No |
+| Mem0 | Add memory to an app through an SDK | Configurable models and stores for OSS. Hosted plans available. | No |
+| Letta | Run an agent with a persistent identity and memory | Local backend and free or paid hosted plans. | No |
+| Zep | Query historical context from a temporal graph | Managed graph with free credits and paid tiers. | No |
+| Notion | Collaborate on a team wiki, docs, and databases | Cloud workspace with free and paid plans. | No |
 
 [Detailed workflow and pricing comparison with sources](docs/market-position.md#which-tool-fits-which-job)
 
