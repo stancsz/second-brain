@@ -50,7 +50,7 @@ Verified the same Concept ID after rebuilding SQLite: <generated ID>
 - **Agent Skill 或 MCP**　[宿主安装指南（英文）](docs/HOST_SETUP.md) 提供 Claude Code、Codex、Gemini CLI、OpenCode 和 Cline 的安装位置、配置方式，以及如何在新会话中检查是否加载成功。
 - **仅用 CLI**　在虚拟环境中进入发布版仓库，运行 `python -m pip install .`，也可以安装[发布页的 wheel](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)。运行 `brain --help` 确认安装成功。[命令指南（英文）](docs/USAGE.md) 包含配置路径、备份、恢复和回滚准备。
 
-五个宿主都有安装包或 MCP 注册检查。已有记录的跨客户端交接使用了 Codex 和 Claude Code。Obsidian 的实测范围是 Markdown 格式导入导出。云备份的实测情况因后端而异。[兼容性与证据（英文）](docs/COMPATIBILITY.md)
+Windows 安装测试把 Skill 复制到了 `.agents` 和 `.claude`，其中 `.agents` 的副本在隔离环境里通过了 CLI 保存和搜索。Gemini CLI、OpenCode 与 Cline 在新会话中的原生加载仍待验证。已有记录的跨客户端交接使用了 Codex 和 Claude Code。Obsidian 的实测范围是 Markdown 格式导入导出。云备份的实测情况因后端而异。[兼容性与证据（英文）](docs/COMPATIBILITY.md)
 
 ## 管理本地文件
 

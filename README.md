@@ -50,7 +50,7 @@ Verified the same Concept ID after rebuilding SQLite: <generated ID>
 - **Agent Skill or MCP:** Use the [host setup guide](docs/HOST_SETUP.md) for Claude Code, Codex, Gemini CLI, OpenCode, and Cline. It includes the native paths, configuration, and how to verify discovery in a fresh session.
 - **CLI only:** Run `python -m pip install .` from the release checkout in a virtual environment, or install the wheel from the [release assets](https://github.com/stancsz/second-brain/releases/tag/v0.4.0). Run `brain --help` to check the installation. The [command guide](docs/USAGE.md) covers profile paths, backup, restore, and rollback preparation.
 
-Package or MCP registration checks exist for all five hosts. The recorded cross-client handoff used Codex and Claude Code. Obsidian import/export is tested at the Markdown format level. Live provider verification varies by backend. [Compatibility and evidence](docs/COMPATIBILITY.md)
+The Windows installer smoke copied the skill into `.agents` and `.claude`. The isolated `.agents` copy passed CLI save and search. Native skill discovery for Gemini CLI, OpenCode, and Cline remains unverified. The recorded cross-client handoff used Codex and Claude Code. Obsidian import/export is tested at the Markdown format level. Live provider verification varies by backend. [Compatibility and evidence](docs/COMPATIBILITY.md)
 
 ## Work with your files
 
