@@ -12,12 +12,14 @@ dependencies = []
 
 [project.optional-dependencies]
 encryption = ["cryptography>=41"]
+otlp = ["opentelemetry-proto>=1.41,<2"]
 
 [project.scripts]
 brain = "brain_cli:main"
+skill-memory = "skill_memory.cli:main"
 
 [tool.setuptools]
-packages = ["second_brain_data"]
+packages = ["second_brain_data", "skill_memory"]
 py-modules = ["brain", "brain_cli", "brain_doctor", "brain_mcp", "bundle", "crypto", "host_matrix", "okf", "storage", "storage_cli", "store", "sync"]
 package-dir = {"" = "scripts"}
 
