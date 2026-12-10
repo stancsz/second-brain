@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1430" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">只带走 Markdown，还能找回决定吗？</title>
+  <desc id="desc">三步恢复示例：更正 Atlas 存储决策并保留来源，只复制 Markdown Bundle，再重建 SQLite 并找回同一个 Concept ID。</desc>
+  <rect width="760" height="1430" fill="#161a14"/>
+  <text x="42" y="66" fill="#d4eb83" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5">可携带记忆 / 验证恢复</text>
+  <text x="42" y="125" fill="#f0f2e8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="38" font-weight="700">只带走 Markdown，</text>
+  <text x="42" y="172" fill="#f0f2e8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="38" font-weight="700">还能找回决定吗？</text>
+  <text x="42" y="215" fill="#c3c9b8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="23">来自 examples/recover_decision.py 的恢复示例</text>
+
+  <rect x="36" y="260" width="688" height="300" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="78" cy="306" r="23" fill="#d4eb83"/>
+  <text x="78" y="314" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800">1</text>
+  <text x="118" y="314" fill="#f0f2e8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="31" font-weight="700">更正决策并保留来源</text>
+  <path d="M64 345h632" stroke="#46543a" stroke-width="2"/>
+  <text x="64" y="390" fill="#c3c9b8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="22">ATLAS 存储决策</text>
+  <text x="64" y="437" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="29">
+    <tspan x="64" dy="0">Markdown is the source of truth.</tspan>
+    <tspan x="64" dy="39">SQLite is the search index.</tspan>
+  </text>
+  <text x="64" y="526" fill="#d4eb83" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="22" font-weight="700">示例来源 · example.com/decisions/atlas</text>
+
+  <path d="M380 565v28" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M371 583l9 12 9-12" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="610" width="688" height="300" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="78" cy="656" r="23" fill="#d4eb83"/>
+  <text x="78" y="664" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800">2</text>
+  <text x="118" y="664" fill="#f0f2e8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="31" font-weight="700">只复制 Markdown</text>
+  <path d="M64 695h632" stroke="#46543a" stroke-width="2"/>
+  <rect x="66" y="735" width="220" height="78" rx="14" fill="#303a28" stroke="#718457" stroke-width="2"/>
+  <text x="176" y="783" fill="#f0f2e8" text-anchor="middle" font-family="Consolas, monospace" font-size="26">writer/okf</text>
+  <path d="M310 774h120" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M419 763l13 11-13 11" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="454" y="735" width="220" height="78" rx="14" fill="#303a28" stroke="#718457" stroke-width="2"/>
+  <text x="564" y="783" fill="#f0f2e8" text-anchor="middle" font-family="Consolas, monospace" font-size="26">reader/okf</text>
+  <text x="66" y="858" fill="#d4eb83" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="25" font-weight="700">新配置从没有 brain.db 的状态开始</text>
+
+  <path d="M380 915v28" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M371 933l9 12 9-12" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="960" width="688" height="300" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="78" cy="1006" r="23" fill="#d4eb83"/>
+  <text x="78" y="1014" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800">3</text>
+  <text x="118" y="1014" fill="#f0f2e8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="31" font-weight="700">重建并找回</text>
+  <path d="M64 1045h632" stroke="#46543a" stroke-width="2"/>
+  <circle cx="94" cy="1100" r="24" fill="#d4eb83"/>
+  <path d="M82 1100l9 9 16-19" fill="none" stroke="#161a14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="139" y="1108" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700">SQLite 从 Markdown 重建</text>
+  <text x="64" y="1166" fill="#d4eb83" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="27" font-weight="700">找回同一个 Concept ID 和来源</text>
+  <text x="64" y="1208" fill="#c3c9b8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="23">ID 每次运行会变化，示例会核对本次结果。</text>
+
+  <text x="42" y="1325" fill="#c3c9b8" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif" font-size="21">重建后，脚本会核验更正内容、来源 URI 和 ID。</text>
+</svg>
