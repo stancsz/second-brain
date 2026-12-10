@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Can the decision survive the move?</title>
+  <desc id="desc">A three-step recovery demo: correct the Atlas storage decision and keep its source, copy only the Markdown Bundle, then rebuild SQLite and recover the same Concept ID.</desc>
+  <rect width="1200" height="660" fill="#161a14"/>
+  <text x="56" y="58" fill="#d4eb83" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">PORTABLE MEMORY / VERIFIED RECOVERY</text>
+  <text x="56" y="112" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700">Can the decision survive the move?</text>
+  <text x="56" y="151" fill="#c3c9b8" font-family="Segoe UI, Arial, sans-serif" font-size="22">A replay from examples/recover_decision.py</text>
+
+  <rect x="48" y="190" width="350" height="360" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="82" cy="230" r="20" fill="#d4eb83"/>
+  <text x="82" y="237" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800">1</text>
+  <text x="115" y="238" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">Correct + cite</text>
+  <path d="M72 265h302" stroke="#46543a" stroke-width="2"/>
+  <text x="72" y="304" fill="#c3c9b8" font-family="Segoe UI, Arial, sans-serif" font-size="19">ATLAS STORAGE DECISION</text>
+  <text x="72" y="351" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="23">
+    <tspan x="72" dy="0">Markdown is the source</tspan>
+    <tspan x="72" dy="31">of truth. SQLite is the</tspan>
+    <tspan x="72" dy="31">search index.</tspan>
+  </text>
+  <text x="72" y="476" fill="#d4eb83" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">SAMPLE SOURCE URI</text>
+  <text x="72" y="508" fill="#c3c9b8" font-family="Consolas, monospace" font-size="16">example.com/decisions/atlas</text>
+
+  <path d="M402 367h20" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M417 358l11 9-11 9" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="425" y="190" width="350" height="360" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="459" cy="230" r="20" fill="#d4eb83"/>
+  <text x="459" y="237" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800">2</text>
+  <text x="492" y="238" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">Carry only Markdown</text>
+  <path d="M449 265h302" stroke="#46543a" stroke-width="2"/>
+  <rect x="452" y="311" width="126" height="66" rx="12" fill="#303a28" stroke="#718457" stroke-width="2"/>
+  <text x="515" y="351" fill="#f0f2e8" text-anchor="middle" font-family="Consolas, monospace" font-size="20">writer/okf</text>
+  <path d="M590 344h32" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M615 335l11 9-11 9" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="635" y="311" width="126" height="66" rx="12" fill="#303a28" stroke="#718457" stroke-width="2"/>
+  <text x="698" y="351" fill="#f0f2e8" text-anchor="middle" font-family="Consolas, monospace" font-size="20">reader/okf</text>
+  <text x="452" y="428" fill="#d4eb83" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700">Markdown Bundle only</text>
+  <text x="452" y="466" fill="#c3c9b8" font-family="Segoe UI, Arial, sans-serif" font-size="19">Fresh profile starts without</text>
+  <text x="452" y="495" fill="#c3c9b8" font-family="Consolas, monospace" font-size="19">brain.db</text>
+
+  <path d="M779 367h20" stroke="#d4eb83" stroke-width="4" stroke-linecap="round"/>
+  <path d="M794 358l11 9-11 9" fill="none" stroke="#d4eb83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="802" y="190" width="350" height="360" rx="22" fill="#22291e" stroke="#596b42" stroke-width="2"/>
+  <circle cx="836" cy="230" r="20" fill="#d4eb83"/>
+  <text x="836" y="237" fill="#161a14" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800">3</text>
+  <text x="869" y="238" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">Rebuild + recover</text>
+  <path d="M826 265h302" stroke="#46543a" stroke-width="2"/>
+  <circle cx="858" cy="319" r="22" fill="#d4eb83"/>
+  <path d="M847 319l8 8 15-17" fill="none" stroke="#161a14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="894" y="327" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">SQLite rebuilt</text>
+  <text x="826" y="384" fill="#d4eb83" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700">Same Concept ID</text>
+  <text x="826" y="417" fill="#c3c9b8" font-family="Consolas, monospace" font-size="18">generated for this run</text>
+  <text x="826" y="465" fill="#f0f2e8" font-family="Segoe UI, Arial, sans-serif" font-size="19">Corrected text + source</text>
+  <text x="826" y="495" fill="#c3c9b8" font-family="Segoe UI, Arial, sans-serif" font-size="18">checked against the original</text>
+
+  <path d="M56 588h1088" stroke="#46543a" stroke-width="2"/>
+  <text x="56" y="624" fill="#c3c9b8" font-family="Segoe UI, Arial, sans-serif" font-size="19">The demo checks the corrected text, sample source URI, and ID after rebuilding the fresh profile's index.</text>
+</svg>
