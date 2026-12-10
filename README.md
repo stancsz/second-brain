@@ -7,6 +7,8 @@ Switch coding agents and the next one may repeat an old decision without knowing
 
 The MIT-licensed local core runs on Python 3.10+ without an account or model API key. Markdown is the canonical store. SQLite is the search index and can be rebuilt from those files.
 
+**Second Brain for Agent Skills** is the embeddable edition for verified recovery, skill-owned memory, and local telemetry. [Integrate Skill Memory](docs/skill-memory.md)
+
 ## Competitive comparisons
 
 ### Measured local performance
