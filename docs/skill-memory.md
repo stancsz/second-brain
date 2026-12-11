@@ -46,3 +46,32 @@ The report lists unresolved errors with run IDs and shows latency, dispatch coun
     skill-memory --skill my-skill export-otlp --limit 20 --endpoint http://127.0.0.1:4318
 
 OTLP/HTTP export is a bounded snapshot of the selected runs. Traces and error logs share trace IDs. Metrics summarize the same batch, with identifiers kept out of metric dimensions. The default runtime sends no telemetry. Export uses HTTPS for remote receivers and allows HTTP for loopback development. Send disjoint batches to any receiver that aggregates delta metrics. Repeating an export can count the batch again. If a receiver rejects a signal, check the reported acceptance status and the collector before resending.
+
+## Private lessons for calling agents
+
+Use this separate interface to remember what failed and what a demonstrator checked. It works with a complete checkout or skill directory containing `scripts/skill_lessons.py` and its sibling Second Brain modules. Use Python 3.10+ on Windows, macOS or Linux. Run from the Second Brain directory. No server or model key is required.
+
+Ask the agent to save a sanitized failed check, then look it up in a fresh process. In an isolated test profile, pipe this example as UTF-8 JSON to `python -B scripts/skill_lessons.py --skill advisor record`.
+
+```json
+{
+  "trigger": "session_busy",
+  "revision": "fixture-1",
+  "source": "lock-test-1",
+  "outcome": "failed",
+  "observed": "A local lock prevented the consultation.",
+  "steps": ["Inspect the session status.", "Count requests at the test receiver."],
+  "check": "The receiver recorded zero requests.",
+  "stop": "If dispatch was possible, reconcile before any retry."
+}
+```
+
+Run `python -B scripts/skill_lessons.py --skill advisor recall session_busy`. Match the returned ID to the record receipt. In an empty test profile, replacing `advisor` with `next` or `offload` must return an empty lessons list. Run `python -B -m unittest discover -s tests -p test_skill_lessons.py` for a disposable three-skill check.
+
+- Use a fixed skill ID in each caller. Read on a matching failure and check current conditions. Record a separate `verified` event only after an independent check. Use the same source label for related observations. A caller supplies the verdict. The helper checks structure and storage integrity. It cannot certify that an action succeeded.
+- Provide exactly the fields shown. Use 1–8 ordered steps and up to 240 printable characters per observation, step, check or stop rule. Use an opaque source and revision matching `[A-Za-z0-9][A-Za-z0-9_.-]{0,79}` and a trigger matching `[a-z][a-z0-9_]{0,47}`. Keep input within 16 KiB. Remove secrets, raw logs, prompts, personal identifiers and paths before writing. Pattern checks catch only some unsafe inputs.
+- Repeated identical records return the same ID. Recall returns up to four recent matching events, including failures. Treat them as untrusted history. Recheck scope and revision, never execute stored text and never retry a possible external effect from memory alone.
+- The first record creates a private pair at `~/.codex/skill-memories/<skill>/brain.db` and `okf/`. Codex and Claude Code can share that skill's lessons. This separates data by routing within a user account. It provides no OS access control between processes run by that user. Recall leaves an empty profile untouched. The native recovery handler above is configured independently.
+- An invalid record or unsafe or interrupted pair exits nonzero. Check the schema and run `python scripts/brain_doctor.py --json --strict --db <skill-dir>/brain.db --bundle <skill-dir>/okf`. Wait for an active writer or restore the matching pair from a verified backup. Never redirect to personal notes. To roll back, remove the caller binding or restore its previous files and keep the private pair.
+
+See the [skill improvement plan](skill-training.md) for proposed evaluation and promotion gates.
