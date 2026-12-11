@@ -131,7 +131,13 @@ def record(skill, item):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--skill", required=True, choices=("advisor", "offload", "next"))
+    parser.add_argument(
+        "--skill", required=True,
+        choices=(
+            "advisor", "offload", "next", "rd-orchestrator", "rd-qa",
+            "rd-standards", "rd-wiki", "rd-workflow",
+        ),
+    )
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("recall").add_argument("trigger")
     commands.add_parser("record", help="Read a sanitized UTF-8 lesson JSON object on stdin.")
