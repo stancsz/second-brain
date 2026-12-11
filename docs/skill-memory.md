@@ -2,6 +2,34 @@
 
 Skill Memory gives an installed skill a way to learn which recovery worked and use it on a later run. A maintainer can trace the recovery to its verification and see which failures still need a fix.
 
+## Highlight: Open Computer Use
+
+A maintainer gives a capable agent a representative desktop task: press a
+navigation key in a disposable VM console and confirm that the guest screen
+advances. In this illustrative run, the tool reports `dispatched` and the
+first screenshot is unchanged. The agent takes a fresh screenshot before
+deciding whether the action took effect. If the screen still has not advanced,
+it reports the result as unconfirmed and avoids sending a duplicate key.
+
+With Skill Memory enabled and the tool calls instrumented, the developer can
+record the skill revision, the normalized outcome, and the verification result
+for that run. The agent can save a sanitized, skill-scoped lesson after checking
+the procedure: verify the visible result before reporting success or retrying.
+The Markdown lesson preserves the decision rule and its source. Run records and
+optional OTLP signals help maintainers inspect when the pattern recurs.
+
+In a later maintenance session, ask an agent to retrieve the lesson and inspect
+the associated run evidence. For the embeddable runtime, use
+`skill-memory --skill <skill-id> report --limit 100` and
+`skill-memory --skill <skill-id> recall --error <registered-error-code>`.
+Use the skill's recall interface for lessons written to its separate wiki.
+The maintainer can update the Skill instructions and build a replay fixture
+with a dispatched action and an unchanged screen. The proposed regression
+check passes when the agent refreshes the observation, avoids duplicate input,
+and only reports success after the screen advances. This is an example of
+maintainer-led improvement. The [evaluation plan](skill-training.md) describes
+how to evaluate and promote changes.
+
 ## Quickstart
 
 Use Python 3.10 or newer and Git. From a clean Second Brain checkout, copy the embeddable package into your skill's existing scripts directory.
