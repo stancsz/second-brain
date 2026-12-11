@@ -2,6 +2,22 @@
 
 A coding agent can recover a prior decision, its source and its scope across supported clients from a local bundle the user owns.
 
+## Mission
+
+Give agents durable, source-backed memory that users and skill developers can
+inspect and reuse across sessions.
+
+- **Personal agent memory.** As a user works with an agent, the agent can save
+  selected goals, decisions, project context, and lessons to the user's own
+  knowledge base. Over time, sourced recall lets the agent resume work and
+  understand the user's intent without asking them to reconstruct prior sessions.
+- **Memory and observability for Agent Skills.** Skill developers can embed
+  Second Brain as an optional dependency and instrument their tools to keep
+  skill-scoped run records and verified lessons. A maintainer or maintenance
+  agent can use that evidence to diagnose failures, update the skill, and
+  turn observed cases into regression tests. See the
+  [Open Computer Use example](docs/skill-memory.md#highlight-open-computer-use).
+
 ## What to invest in
 
 Prioritize preservation and source-backed recall over producing more fluent memory summaries.
