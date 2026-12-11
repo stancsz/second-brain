@@ -44,7 +44,7 @@ class SkillLessonsTest(unittest.TestCase):
         self.assertFalse(self.base.exists())
         expected = {}
         for skill in ("advisor", "offload", "next", "rd-orchestrator", "rd-qa",
-                      "rd-standards", "rd-wiki", "rd-workflow"):
+                      "rd-standards", "rd-wiki", "rd-workflow", "rd-readme"):
             item = dict(self.sample, source=skill, observed="忙碌")
             failure = self.invoke(skill, item=item)
             self.assertEqual(failure, self.invoke(skill, item=item))

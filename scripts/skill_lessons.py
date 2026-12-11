@@ -135,7 +135,7 @@ def main():
         "--skill", required=True,
         choices=(
             "advisor", "offload", "next", "rd-orchestrator", "rd-qa",
-            "rd-standards", "rd-wiki", "rd-workflow",
+            "rd-standards", "rd-wiki", "rd-workflow", "rd-readme",
         ),
     )
     commands = parser.add_subparsers(dest="action", required=True)
