@@ -24,11 +24,20 @@ the associated run evidence. For the embeddable runtime, use
 `skill-memory --skill <skill-id> recall --error <registered-error-code>`.
 Use the skill's recall interface for lessons written to its separate wiki.
 The maintainer can update the Skill instructions and build a replay fixture
-with a dispatched action and an unchanged screen. The proposed regression
+with a dispatched action and an unchanged screen. The offline regression
 check passes when the agent refreshes the observation, avoids duplicate input,
 and only reports success after the screen advances. This is an example of
 maintainer-led improvement. The [evaluation plan](skill-training.md) describes
 how to evaluate and promote changes.
+
+Run the synthetic replay and its grader checks from the repository root:
+
+```sh
+python -m unittest discover -s tests -p test_skill_memory.py
+```
+
+The replay uses simulated observations and checks the recorded outcome and
+dispatch count in a temporary Skill Memory store.
 
 ## Quickstart
 
