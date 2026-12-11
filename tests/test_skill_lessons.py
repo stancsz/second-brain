@@ -39,11 +39,12 @@ class SkillLessonsTest(unittest.TestCase):
     def snapshot(self):
         return {f: (f.stat().st_mtime_ns, f.read_bytes()) for f in self.base.rglob("*") if f.is_file()}
 
-    def test_round_trip_same_trigger_three_skills_and_read_only_recall(self):
+    def test_round_trip_same_trigger_across_skills_and_read_only_recall(self):
         self.assertEqual(self.invoke()["lessons"], [])
         self.assertFalse(self.base.exists())
         expected = {}
-        for skill in ("advisor", "offload", "next"):
+        for skill in ("advisor", "offload", "next", "rd-orchestrator", "rd-qa",
+                      "rd-standards", "rd-wiki", "rd-workflow"):
             item = dict(self.sample, source=skill, observed="忙碌")
             failure = self.invoke(skill, item=item)
             self.assertEqual(failure, self.invoke(skill, item=item))
