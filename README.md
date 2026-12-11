@@ -45,7 +45,9 @@ This demo creates two temporary profiles, copies only the Markdown Bundle, and c
 - **A free local core:** MIT-licensed local use needs no account or model API key. Your agent host may have its own setup and account requirements.
 - **Markdown you can read in Obsidian:** notes remain ordinary Markdown. Obsidian import and export are tested at the format level; see the [compatibility notes](docs/COMPATIBILITY.md) for the supported scope.
 
-**Second Brain for Agent Skills** is an embeddable edition for verified recovery, skill-owned memory, and local telemetry. [Explore Skill Memory](docs/skill-memory.md).
+**Personal agent memory** builds a user-owned knowledge base from selected goals, decisions, and lessons as the user works with an agent. Agents can recall the work and its sources across sessions.
+
+**Second Brain for Agent Skills** is an optional dependency that gives instrumented skills their own memory and observability. Local run records and verified Markdown lessons help maintainers diagnose failures and turn them into regression cases. Maintainers can explicitly export selected logs, metrics, and traces via OpenTelemetry (OTLP). [See the Open Computer Use example](docs/skill-memory.md#highlight-open-computer-use).
 
 ## Install
 

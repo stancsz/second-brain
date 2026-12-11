@@ -45,7 +45,9 @@ Verified the same Concept ID after rebuilding SQLite: <generated ID>
 - **免费的本地核心：**MIT 许可；使用核心功能无需账号或模型 API 密钥。Agent 宿主可能仍有自己的安装和账号要求。
 - **Obsidian 可读的 Markdown：**笔记保持普通 Markdown 格式。仓库在格式层面测试了 Obsidian 导入和导出；支持范围见[兼容性说明](docs/COMPATIBILITY.md)（英文）。
 
-**Second Brain for Agent Skills** 是面向嵌入式使用的版本，提供经过验证的恢复、Skill 自有记忆和本地遥测。[了解 Skill Memory](docs/skill-memory.md)（英文）。
+**个人 Agent 记忆**让 Agent 在协作过程中，把选定的目标、项目决策和学到的知识保存到用户自己的知识库。以后换一个会话，Agent 也能查到之前做过什么、为什么这么做，以及依据是什么。
+
+**Second Brain for Agent Skills** 是 Skill 开发者可选择接入的记忆与可观测性组件。接入后的工具可以保存技能专属的运行记录和经验证的 Markdown 经验，供维护者定位问题、改进 Skill，并把典型故障转成回归用例。维护者可通过 OpenTelemetry 协议（OTLP）显式导出选定的日志、指标和追踪。[查看 Open Computer Use 案例](docs/skill-memory.md#highlight-open-computer-use)（英文）。
 
 ## 安装
 
