@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="144" viewBox="0 0 840 144" role="img" aria-labelledby="title desc">
+  <title id="title">Atlas 存储决策</title>
+  <desc id="desc">最初的记录 · 用 SQLite 作为主存储。 重建索引后找回的记录 · 以 Markdown 为准。 SQLite 用作搜索索引。</desc>
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+    <g transform="translate(1 5)">
+      <rect width="378" height="134" rx="16" fill="#f6f8fa" stroke="#c8d1da"/>
+      <g transform="translate(27 31)" stroke="#59636e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <circle r="9"/>
+        <path d="M0-5v5l4 2"/>
+      </g>
+      <text x="45" y="36" fill="#59636e" font-size="16" font-weight="600">最初的记录</text>
+      <text x="18" y="76" fill="#1f2328" font-size="20" font-weight="400">用 SQLite 作为主存储。</text>
+    </g>
+    <g transform="translate(461 5)">
+      <rect width="378" height="134" rx="16" fill="#eefbf3" stroke="#99d5ac"/>
+      <g transform="translate(27 31)" stroke="#116329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <circle r="9"/>
+        <path d="M-4 0l3 3 6-7"/>
+      </g>
+      <text x="45" y="36" fill="#116329" font-size="16" font-weight="600">重建索引后找回的记录</text>
+      <text x="18" y="76" fill="#1f2328" font-size="20" font-weight="600">以 Markdown 为准。</text>
+      <text x="18" y="105" fill="#1f2328" font-size="20" font-weight="600">SQLite 用作搜索索引。</text>
+    </g>
+    <path d="M400 72h38m-10-10 10 10-10 10" fill="none" stroke="#388bfd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
