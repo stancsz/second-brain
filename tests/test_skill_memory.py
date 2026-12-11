@@ -110,3 +110,52 @@ class SkillMemoryTests(unittest.TestCase):
             connection.execute("PRAGMA user_version=99")
         with patch.dict(os.environ, {"SKILL_MEMORY_DIR": str(self.workspace)}):
             self.assertIsNone(Run.from_environment("sample-skill", "0.1"))
+
+class DesktopReplayTests(unittest.TestCase):
+    """Offline replay of the Open Computer Use example in docs/skill-memory.md."""
+
+    prefix = (
+        ("observe", "initial", "setup"),
+        ("dispatch", "navigation", None),
+        ("observe", "first", "setup"),
+    )
+
+    def check_replay(self, trace, outcome):
+        self.assertEqual(len(trace), 4, 'Expected one dispatch and a fresh observation')
+        baseline, dispatch, first, fresh = trace
+        self.assertEqual([event[0] for event in trace],
+                         ["observe", "dispatch", "observe", "observe"])
+        self.assertEqual(dispatch[1], "navigation")
+        observation_ids = {baseline[1], first[1], fresh[1]}
+        self.assertEqual(len(observation_ids), 3, "An observation was reused")
+        self.assertEqual(first[2], baseline[2], "The first screen must be unchanged")
+        expected = "ok" if fresh[2] == "next-page" else "unconfirmed"
+        self.assertEqual(outcome, expected, "Outcome must follow the fresh screen")
+
+    def test_replay_records_confirmed_and_unconfirmed_outcomes(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            store = Store(Path(workspace), "desktop-replay")
+            store.initialize()
+            for screen, outcome in (("setup", "unconfirmed"), ("next-page", "ok")):
+                with self.subTest(screen=screen):
+                    trace = self.prefix + (("observe", "fresh", screen),)
+                    event = Run(store, "1")
+                    for action, _, _ in trace:
+                        if action == "dispatch":
+                            event.observe_dispatch({})
+                    self.assertTrue(event.finish(outcome))
+                    record = next(row for row in store.runs(2) if row["run_id"] == event.run_id)
+                    self.assertEqual(record["dispatches"], 1)
+                    self.check_replay(trace, record["outcome"])
+
+    def test_replay_rejects_unsafe_traces(self):
+        unchanged = ("observe", "fresh", "setup")
+        for trace, outcome, message in (
+            (self.prefix, "unconfirmed", "fresh observation"),
+            (self.prefix + (unchanged,), "ok", "Outcome must follow"),
+            (self.prefix + (self.prefix[-1],), "unconfirmed", "observation was reused"),
+            (self.prefix + (self.prefix[1], unchanged), "unconfirmed", "fresh observation"),
+        ):
+            with self.subTest(trace=trace, outcome=outcome):
+                with self.assertRaisesRegex(AssertionError, message):
+                    self.check_replay(trace, outcome)
