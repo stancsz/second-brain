@@ -138,5 +138,25 @@ class TestSkillPackage(unittest.TestCase):
         self.assertTrue(any("must mention $fixture-skill" in error for error in errors), errors)
 
 
+    def test_lite_retrieval(self):
+        import json
+        import shutil
+
+        if not shutil.which("lite-skill"):
+            self.skipTest("Lite Skill CLI unavailable")
+        manifest = (ROOT / "lite-skill.yaml").read_text(encoding="utf-8")
+        topics = [line.split()[-1] for line in manifest.splitlines()
+                  if line.strip().startswith("- id:")]
+        self.assertTrue({"recall", "capture", "storage", "safety"} <= set(topics))
+        for topic in topics:
+            packet = json.loads(subprocess.check_output(
+                ["lite-skill", "run", str(ROOT), "--evidence", topic], timeout=15))
+            self.assertEqual(packet["completion"], "passed")
+            self.assertTrue(packet["evidence"])
+            if topic == "recall":
+                self.assertIn("Recall contract", packet["evidence"])
+                self.assertNotIn("Obsidian exchange", packet["evidence"])
+
+
 if __name__ == "__main__":
     unittest.main()
