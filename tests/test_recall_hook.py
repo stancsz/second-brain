@@ -25,6 +25,22 @@ from brain import SecondBrain  # noqa: E402
 HOOK = HOOKS_DIR / "recall_memories.py"
 
 
+class TestInstall(unittest.TestCase):
+    def test_repeat_install_preserves_settings_bytes(self):
+        script = (HOOKS_DIR.parent / "install.sh").read_text(encoding="utf-8")
+        block = script.split("python3 - <<PYEOF\n")[-1].split("\nPYEOF")[0]
+        with tempfile.TemporaryDirectory() as folder:
+            settings = Path(folder) / "settings.json"
+            block = block.replace("$PY_SETTINGS_FILE", str(settings))
+            subprocess.run([sys.executable, "-c", block], check=True, capture_output=True)
+            data = json.loads(settings.read_text(encoding="utf-8"))
+            self.assertEqual(len(data["hooks"]), 3)
+            settings.write_text(json.dumps(data), encoding="utf-8")
+            before = settings.read_bytes()
+            subprocess.run([sys.executable, "-c", block], check=True, capture_output=True)
+            self.assertEqual(settings.read_bytes(), before)
+
+
 class TestBuildFtsQuery(unittest.TestCase):
     def test_strips_punctuation_and_operators(self):
         # Raw prompt has chars that would break FTS5 MATCH; result must be safe.
@@ -82,6 +98,18 @@ class TestRecall(unittest.TestCase):
               '{"type":"user","message":"checkout incident postmortem"}',
               collection="Conversations", tags=["auto-capture"])
         b.close()
+
+    def test_related_prompts_share_one_store_and_unique_searches(self):
+        import store
+        with mock.patch.object(store, "open_brain", wraps=store.open_brain) as opened, \
+             mock.patch.object(SecondBrain, "search", autospec=True, side_effect=SecondBrain.search) as search:
+            rows = recall._recall_many(["checkout", "checkout!", "redis"], self.db, 3)
+            self.assertEqual(opened.call_count, 1)
+            self.assertEqual(search.call_count, 2)
+            self.assertEqual([r["title"] for r in rows], ["Checkout service timeout fix", "Redis caching layer"])
+        self.assertEqual(recall._recall_many(["checkout", "redis"], self.db, 1), rows[:1])
+        with self.assertRaises(ValueError):
+            recall._recall_many(["redis"] * 4, self.db, 3)
 
     def test_recalls_relevant_concept(self):
         out = recall._recall("checkout timeout problem", self.db, limit=5)

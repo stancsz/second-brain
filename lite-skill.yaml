@@ -7,7 +7,7 @@ preflight:
   required_files:
     - SKILL.md
   sha256:
-    SKILL.md: 57c739d4636bd0a331dfffdcbe235c213c605af682acb956ba21fcf655f39bc9
+    SKILL.md: 8e4aa9943d73b38c78fc98a66945308c254ce68fe698092761f89669f5ad6ed6
 completion:
   required_files:
     - guide.md

@@ -111,19 +111,22 @@ def already_present(event, cmd):
         for h in (entry.get("hooks") or [])
     )
 
+changed = False
 for event, cmd in wanted:
     event_list = hooks.setdefault(event, [])
     if already_present(event, cmd):
         print(f"ℹ️  {event} hook already installed, skipping.")
     else:
+        changed = True
         event_list.append(
             {"matcher": "*", "hooks": [{"type": "command", "command": cmd}]}
         )
         print(f"✅ {event} hook added.")
 
-with open(settings_file, "w", encoding="utf-8") as f:
-    json.dump(settings, f, indent=2)
-    f.write("\n")
+if changed:
+    with open(settings_file, "w", encoding="utf-8") as f:
+        json.dump(settings, f, indent=2)
+        f.write("\n")
 PYEOF
 
 # ── 4. Symlink commands/history.md ───────────────────────────────────────────
