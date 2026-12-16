@@ -163,7 +163,11 @@ def _recall(prompt: str, db_path: "str | None", limit: int,
     try:
         b = open_brain(db_path)
         # Over-fetch so we can drop excluded collections and still fill `limit`.
-        raw = b.search(query, collection=only_collection, limit=limit * 4)
+        # compact=True reads only id/title/content/collection: the recall
+        # block never renders sources/metadata JSON or per-result tags, so
+        # the hook must not pay for them on every prompt.
+        raw = b.search(query, collection=only_collection, limit=limit * 4,
+                       compact=True)
     except Exception as ex:  # noqa: BLE001
         _log(f"search failed for query {query!r}: {ex!r}")
         return []

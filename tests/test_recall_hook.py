@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 HOOKS_DIR = Path(__file__).parent.parent / "hooks"
@@ -108,6 +109,120 @@ class TestRecall(unittest.TestCase):
         # If explicitly scoped to Conversations, the exclusion is bypassed.
         out = recall._recall("checkout", self.db, limit=5, only_collection="Conversations")
         self.assertTrue(all(d["collection"] == "Conversations" for d in out))
+
+
+class TestCompactRecallProjection(unittest.TestCase):
+    """The recall hook must read a compact projection.
+
+    The hook renders id/title/content/collection only, so it must not decode
+    sources/metadata JSON or run one tag query per result. The rows and their
+    order must stay identical to the default (fully hydrated) search, and the
+    excluded Conversations transcript must still be dropped.
+    """
+
+    PROMPT = "checkout incident postmortem"
+
+    def setUp(self):
+        self.td = tempfile.mkdtemp()
+        self.db = str(Path(self.td) / "brain.db")
+        b = SecondBrain(self.db)
+        self.addCleanup(b.close)
+        b.add("Checkout service timeout fix",
+              "raised API gateway timeout to 30s after the incident",
+              collection="Engineering", tags=["checkout", "incident"])
+        b.add("Redis cache eviction policy",
+              "checkout session keys TTL 300s, invalidate on logout",
+              collection="Engineering", tags=["redis"])
+        # A raw transcript in the Conversations collection - excluded.
+        b.add("2026-01-01 chat",
+              '{"type":"user","message":"checkout incident postmortem"}',
+              collection="Conversations", tags=["auto-capture"])
+        b.close()
+
+        # Count the per-result tag queries the default projection triggers.
+        self.tag_calls = []
+        original = SecondBrain._tags_for
+
+        def counting(brain, concept_id):
+            self.tag_calls.append(concept_id)
+            return original(brain, concept_id)
+
+        patcher = mock.patch.object(SecondBrain, "_tags_for", counting)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_hook_recall_runs_no_tag_queries(self):
+        self.tag_calls.clear()
+        out = recall._recall(self.PROMPT, self.db, limit=2)
+        self.assertTrue(out)
+        self.assertEqual(self.tag_calls, [])
+        for row in out:
+            self.assertEqual(set(row), {"id", "title", "content", "collection"})
+
+    def test_compact_context_matches_default_order_including_exclusion(self):
+        b = SecondBrain(self.db)
+        self.addCleanup(b.close)
+        query = recall._build_fts_query(self.PROMPT)
+
+        self.tag_calls.clear()
+        default = b.search(query, limit=20)
+        self.assertGreater(len(self.tag_calls), 0)  # default API still hydrates
+        self.assertTrue(default)
+
+        self.tag_calls.clear()
+        out = recall._recall(self.PROMPT, self.db, limit=2)
+        self.assertEqual(self.tag_calls, [])
+
+        # The excluded transcript is present in the raw ranking ...
+        excluded = [d for d in default
+                    if d["collection"] in recall.EXCLUDED_COLLECTIONS]
+        self.assertTrue(excluded)
+        # ... and absent from the hook's context.
+        out_ids = [d["id"] for d in out]
+        for row in excluded:
+            self.assertNotIn(row["id"], out_ids)
+
+        # The remaining rows keep the exact default order and content.
+        kept = [d for d in default
+                if d["collection"] not in recall.EXCLUDED_COLLECTIONS]
+        self.assertEqual(out_ids, [d["id"] for d in kept])
+        self.assertEqual(
+            [(d["id"], d["title"], d["content"], d["collection"]) for d in out],
+            [(d["id"], d["title"], d["content"], d["collection"]) for d in kept],
+        )
+        # The rendered context is byte-identical to the default projection.
+        self.assertEqual(
+            recall._format_context(out),
+            recall._format_context([
+                {k: d[k] for k in ("id", "title", "content", "collection")}
+                for d in kept
+            ]),
+        )
+
+    def test_default_search_api_and_results_unchanged(self):
+        b = SecondBrain(self.db)
+        self.addCleanup(b.close)
+
+        self.tag_calls.clear()
+        results = b.search("checkout")
+        self.assertTrue(results)
+        self.assertGreater(len(self.tag_calls), 0)
+        first = results[0]
+        for key in ("id", "title", "content", "collection", "sources",
+                    "metadata", "tags", "created_at", "updated_at"):
+            self.assertIn(key, first)
+        self.assertIsInstance(first["sources"], list)
+        self.assertIsInstance(first["metadata"], dict)
+        self.assertIsInstance(first["tags"], list)
+
+        compact = b.search("checkout", compact=True)
+        self.assertEqual([d["id"] for d in compact], [d["id"] for d in results])
+
+    def test_compact_is_keyword_only(self):
+        b = SecondBrain(self.db)
+        self.addCleanup(b.close)
+        with self.assertRaises(TypeError):
+            b.search("checkout", None, None, 5, True)
 
 
 class TestHookNeverBlocks(unittest.TestCase):
