@@ -1013,13 +1013,22 @@ class SecondBrain:
 
     # -- search & list -------------------------------------------------------
 
-    def search(self, query, collection=None, tag=None, limit=10):
+    def search(self, query, collection=None, tag=None, limit=10, *, compact=False):
+        """Full-text search over live concepts.
+
+        The default projection hydrates every row (sources/metadata JSON plus
+        one tag query per result). ``compact=True`` selects only the fields a
+        recall reader needs - id, title, content, collection - using the same
+        rank/filter SQL, so callers that only render notes never pay for the
+        JSON decoding or the per-result tag queries.
+        """
         compiled_query = _compile_fts_query(query)
         if not compiled_query:
             return []
         # Join FTS rowid back to concepts.rowid, then filter soft-deleted.
+        columns = "d.id, d.title, d.content, d.collection" if compact else "d.*"
         sql = [
-            "SELECT d.* FROM concepts_fts f",
+            f"SELECT {columns} FROM concepts_fts f",
             "JOIN concepts d ON d.rowid = f.rowid",
             "WHERE concepts_fts MATCH ? AND d.deleted_at IS NULL",
         ]
@@ -1036,6 +1045,8 @@ class SecondBrain:
         sql.append("ORDER BY rank LIMIT ?")
         params.append(limit)
         rows = self.con.execute(" ".join(sql), params).fetchall()
+        if compact:
+            return [dict(r) for r in rows]
         return [self._row_to_concept(r) for r in rows]
 
     def list(self, collection=None, tag=None, limit=20, offset=0, sort="updated"):

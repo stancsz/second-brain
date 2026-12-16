@@ -150,22 +150,33 @@ def _recall(prompt: str, db_path: "str | None", limit: int,
             only_collection: "str | None" = None) -> list:
     """Search the brain for concepts relevant to the prompt. Returns a list of
     concept dicts (already excludes soft-deleted via SecondBrain.search)."""
-    query = _build_fts_query(prompt)
-    if not query:
-        return []
-    try:
-        from store import open_brain
-    except Exception as ex:  # noqa: BLE001
-        _log(f"could not import SecondBrain: {ex!r}")
-        return []
+    return _recall_many([prompt], db_path, limit, only_collection)
 
+
+def _recall_many(prompts, db_path, limit, only_collection=None):
+    """Share one store for a bounded prompt batch. No cross-request cache."""
+    if not 1 <= len(prompts) <= 3 or not all(isinstance(p, str) for p in prompts):
+        raise ValueError("expected one to three prompts")
+    queries = list(dict.fromkeys(filter(None, map(_build_fts_query, prompts))))
+    if not queries:
+        return []
     b = None
     try:
+        from store import open_brain
         b = open_brain(db_path)
-        # Over-fetch so we can drop excluded collections and still fill `limit`.
-        raw = b.search(query, collection=only_collection, limit=limit * 4)
-    except Exception as ex:  # noqa: BLE001
-        _log(f"search failed for query {query!r}: {ex!r}")
+        raw = []
+        seen = set()
+        for query in queries:
+            for row in b.search(query, collection=only_collection, limit=limit * 4, compact=True):
+                if row["id"] in seen or (only_collection is None and row.get("collection") in EXCLUDED_COLLECTIONS):
+                    continue
+                seen.add(row["id"])
+                raw.append(row)
+                if len(raw) >= limit:
+                    return raw
+        return raw
+    except Exception as ex:
+        _log(f"batch recall failed: {type(ex).__name__}")
         return []
     finally:
         if b is not None:
@@ -174,18 +185,10 @@ def _recall(prompt: str, db_path: "str | None", limit: int,
             except Exception:  # noqa: BLE001
                 pass
 
-    results = []
-    for d in raw:
-        if only_collection is None and d.get("collection") in EXCLUDED_COLLECTIONS:
-            continue
-        results.append(d)
-        if len(results) >= limit:
-            break
-    return results
-
 
 def _snippet(text: str, n: int = 100) -> str:
-    text = " ".join((text or "").split())
+    # Stop after establishing truncation, even for very long notes.
+    text = " ".join((text or "").split(maxsplit=n + 1)[:n + 1])
     return text[:n] + ("…" if len(text) > n else "")
 
 
@@ -235,7 +238,10 @@ def main() -> int:
     limit = max(1, min(limit, 15))
     only_collection = os.environ.get("SECONDBRAIN_RECALL_COLLECTION", "").strip() or None
 
-    concepts = _recall(prompt, db_path, limit, only_collection)
+    related = payload.get("related_prompts", [])
+    if not isinstance(related, list) or len(related) > 2 or not all(isinstance(x, str) for x in related):
+        related = []
+    concepts = _recall_many([prompt, *related], db_path, limit, only_collection)
     if not concepts:
         # Nothing relevant — stay silent, let the prompt through untouched.
         return 0
