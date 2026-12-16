@@ -1,0 +1,64 @@
+version: 1
+name: second-brain
+files:
+  - SKILL.md
+  - guide.md
+preflight:
+  required_files:
+    - SKILL.md
+  sha256:
+    SKILL.md: 57c739d4636bd0a331dfffdcbe235c213c605af682acb956ba21fcf655f39bc9
+completion:
+  required_files:
+    - guide.md
+  sha256:
+    guide.md: ca0b8ad70be5a6d0ee3aac13953db3c1da60da02c0050f6f739ac03695fe2909
+evidence:
+  - id: tools
+    path: guide.md
+    start_line: 1
+    end_line: 22
+  - id: intent
+    path: guide.md
+    start_line: 23
+    end_line: 39
+  - id: commands
+    path: guide.md
+    start_line: 40
+    end_line: 65
+  - id: capture
+    path: guide.md
+    start_line: 66
+    end_line: 79
+  - id: recall
+    path: guide.md
+    start_line: 80
+    end_line: 91
+  - id: safety
+    path: guide.md
+    start_line: 92
+    end_line: 101
+  - id: errors
+    path: guide.md
+    start_line: 102
+    end_line: 123
+  - id: obsidian
+    path: guide.md
+    start_line: 124
+    end_line: 143
+  - id: storage
+    path: guide.md
+    start_line: 144
+    end_line: 160
+  - id: hosts
+    path: guide.md
+    start_line: 161
+    end_line: 166
+  - id: references
+    path: guide.md
+    start_line: 167
+    end_line: 174
+  - id: checks
+    path: guide.md
+    start_line: 175
+    end_line: 177
