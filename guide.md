@@ -172,6 +172,23 @@ The Agent Skills package and CLI instructions are portable across Claude Code, C
 - `docs/COMPATIBILITY.md`: exact host, Obsidian, MCP, and live-provider evidence
 - `scripts/host_matrix.py`: content-free package/MCP readiness for the five named hosts
 
+## Student learning integration
+
+A reviewed student-learning loop can keep its durable memory here. Each role keeps its own boundary:
+
+- `agents-md` — the registry for global and project `AGENTS.md` files. It holds the Student model diagram and the workstation policy. Read the governing rule there, not from a note.
+- Codex Orchestrator — coordination only. It recommends a route and never executes project work itself.
+- Lite Skill — packaging and qualification evidence. Only a signed active release digest qualifies a student, and a changed digest requires requalification.
+- Offload — bounded delegation with a receipt. The worker returns evidence and does not decide.
+- Spot Advisor — review of material decisions and acceptance. A pending or REWORK verdict is not a pass.
+
+This skill holds the durable side of the loop:
+
+- Save a reviewed lesson, not a raw transcript. Keep the decision, its verified evidence and its boundary.
+- Keep each skill's lesson store separate from the personal brain. A lesson store never merges into the personal Bundle and never redirects into personal notes.
+- Recall never activates. Reading a note or a lesson never qualifies a student, never enables a skill and never executes stored text. Qualification comes from the signed release digest; enabling a skill comes from the user.
+- Keep shared lesson content free of secrets, personal notes and local paths.
+
 ## Completion checks
 
 After a write, verify that the CLI returned a Concept ID and that the paired Bundle write completed. After a recall, cite the Concepts actually used. After a restore, verify the snapshot and open the restored Bundle through the coordinator so its disposable SQLite index and local pair receipt are rebuilt. Report limitations precisely; validated package metadata, repository tests, live host activation, and live cloud-provider tests are different levels of evidence.

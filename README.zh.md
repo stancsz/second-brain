@@ -44,6 +44,32 @@ python examples/recover_decision.py
 
 技能维护者可以按需接入 **Skill Memory**，保存验证过的做法，把失败案例写成回归测试。也可以主动选择通过 [OpenTelemetry](docs/skill-memory.md#export-explicitly) 导出哪些遥测数据。
 
+## 学习团队的同一个记忆
+
+一个经过审阅的学习循环把决定存进记忆而不是聊天记录。总体模型在 [AGENTS.md 注册表](https://github.com/stancsz/agents-md)里，Second Brain 保留持久的一侧：用户自己的笔记，以及每个技能自己的私有教训库。
+
+```text
+                    Stan
+                      │
+            Luna / Terra — Orchestrator
+                      │
+       ┌──────────────┼──────────────┐
+       │              │              │
+  Astra 6.3          Students      Student Memory
+  Master             Workforce     & Qualification
+       │              │              │
+  Planning           Luna         Who learned what
+  Taste              Terra        Quality history
+  Demonstration      Sol          Proven competence
+  Teaching           Specialists  Cost and efficiency
+  Final judgment     QA           Failure patterns
+       │              │              │
+       └──────────────┴──────────────┘
+                Continuous learning
+```
+
+各个角色的边界不互相越界：注册表管政策，Orchestrator 统一协调，Lite Skill 依据已签名的发布摘要决定资格，Offload 带回执行控会的有界委派，Spot Advisor 审查决定。Second Brain 保存留下的内容，而召回本身不会启动技能，也不会认定任何学习者。
+
 ## 安装
 
 - **Agent Skill 或 MCP** — 按[宿主配置指南](docs/HOST_SETUP.md)接入 Claude Code、Codex、Gemini CLI、OpenCode 或 Cline。各宿主的实测范围见[兼容性矩阵](docs/COMPATIBILITY.md)。

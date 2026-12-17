@@ -44,6 +44,32 @@ In the [Open Computer Use example](docs/skill-memory.md#highlight-open-computer-
 
 Skill maintainers can opt into **Skill Memory** to save verified lessons and turn failed runs into regression tests. Exporting selected telemetry through [OpenTelemetry](docs/skill-memory.md#export-explicitly) is optional.
 
+## One brain behind a student workforce
+
+A reviewed student loop keeps its decisions in memory instead of in chat history. The governing model lives in the [AGENTS.md registry](https://github.com/stancsz/agents-md), and Second Brain holds the durable side: the user's own notes and each skill's own private lesson store.
+
+```text
+                    Stan
+                      │
+            Luna / Terra — Orchestrator
+                      │
+       ┌──────────────┼──────────────┐
+       │              │              │
+  Astra 6.3          Students      Student Memory
+  Master             Workforce     & Qualification
+       │              │              │
+  Planning           Luna         Who learned what
+  Taste              Terra        Quality history
+  Demonstration      Sol          Proven competence
+  Teaching           Specialists  Cost and efficiency
+  Final judgment     QA           Failure patterns
+       │              │              │
+       └──────────────┴──────────────┘
+                Continuous learning
+```
+
+Every role keeps its own boundary. The registry holds the policy. The orchestrator coordinates. Lite Skill decides qualification from a signed release digest. Offload delegates bounded work with a receipt. Spot Advisor reviews decisions. Second Brain stores what survives, per skill and per user, and recall never activates a skill or qualifies a learner.
+
 ## Install
 
 - **Agent Skill or MCP** — [Set up your host](docs/HOST_SETUP.md) for Claude Code, Codex, Gemini CLI, OpenCode or Cline. Check the [compatibility matrix](docs/COMPATIBILITY.md) for live tests and setup limits.
