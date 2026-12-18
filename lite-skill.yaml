@@ -3,6 +3,10 @@ name: second-brain
 files:
   - SKILL.md
   - guide.md
+  - references/storage.md
+  - docs/unified-recall.md
+  - docs/THREAT_MODEL.md
+  - SECURITY.md
 preflight:
   required_files:
     - SKILL.md
@@ -11,8 +15,16 @@ preflight:
 completion:
   required_files:
     - guide.md
+    - references/storage.md
+    - docs/unified-recall.md
+    - docs/THREAT_MODEL.md
+    - SECURITY.md
   sha256:
     guide.md: 8618b55992d00614cf747d7c923e13524c8fcb194b63b3105bf8134e3a0e0ee2
+    references/storage.md: 17047dd72ac159a24ea4de8a48d066ac15e0146cff75891562259c9395226744
+    docs/unified-recall.md: 9772dbeeb32d5105ea4c57c45333f7bbcf779fa92535c8a932fce843716e20c6
+    docs/THREAT_MODEL.md: 914c850dfe3f75b568d55efc98e63ffeb6fe954a627be4c7f5ecb55382053761
+    SECURITY.md: 489858d24364475d087e00aac23a1208ebb3b3562abe765cc4897e4beafa1e9f
 evidence:
   - id: tools
     path: guide.md

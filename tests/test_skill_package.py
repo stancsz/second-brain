@@ -157,6 +157,22 @@ class TestSkillPackage(unittest.TestCase):
                 self.assertIn("Recall contract", packet["evidence"])
                 self.assertNotIn("Obsidian exchange", packet["evidence"])
 
+    def test_lite_install_includes_local_markdown_reference_closure(self):
+        import shutil
+
+        if not shutil.which("lite-skill"):
+            self.skipTest("Lite Skill CLI unavailable")
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "installed"
+            subprocess.run(["lite-skill", "install", str(ROOT), "--out", str(destination)],
+                           check=True, capture_output=True, text=True, timeout=30)
+            for relative in ("references/storage.md", "docs/unified-recall.md", "SECURITY.md"):
+                self.assertTrue((destination / relative).is_file(), relative)
+            packet = subprocess.check_output(
+                ["lite-skill", "run", str(destination), "--evidence", "storage"],
+                text=True, timeout=15)
+            self.assertIn('"completion": "passed"', packet)
+
 
 if __name__ == "__main__":
     unittest.main()
