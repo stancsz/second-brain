@@ -16,8 +16,8 @@ Example:
 python -B scripts/unified_recall.py "retry evidence" --scope my-skill --student-dir C:\local\exports\my-skill --project-dir C:\local\exports\project-x
 ```
 
-The existing Second Brain index can be read without initialization using `--knowledge-db PATH`; results are limited to concepts whose collection exactly matches `--scope`. The Student connector uses the allowlisted invocation `python -I -B MEMORY.PY recall FAMILY`, where `MEMORY.PY` is an explicitly supplied trusted entrypoint and `FAMILY` is the exact scope token. Project experience uses the JSONL adapter and exact scope field. Never point the reader at an untrusted executable or unreviewed export.
+The existing Second Brain index can be read without initialization using `--knowledge-db PATH`; results are limited to concepts whose collection exactly matches `--scope`. To opt into Student memory, pass `--student-family`; the adapter invokes only the installed `~/.codex/skills/student/memory.py recall FAMILY` entrypoint with isolated Python, where `FAMILY` is the exact scope token. The path cannot be supplied by the caller. Project experience uses the JSONL adapter and exact scope field.
 
-This command is on demand only. No hook or background activation is configured. For example, use `--student-memory PATH` in place of `--student-dir DIR` when a trusted Student entrypoint is available. Both sources can be requested explicitly in one call.
+This command is on demand only. No hook or background activation is configured. Both knowledge and Student sources can be requested explicitly in one call.
 
 Run the isolated synthetic checks with `python -B -m unittest tests.test_unified_recall`.

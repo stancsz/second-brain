@@ -49,19 +49,32 @@ def collect(paths: dict[str, Path], query: str, scope: str | None = None, now=No
     return hits
 
 
+def recall_student(memory_script: Path, family: str):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", family):
+        raise ValueError("scope")
+    proc = subprocess.run([sys.executable, "-I", "-B", str(memory_script), "recall", family], capture_output=True, text=True, timeout=45, check=False)
+    if proc.returncode:
+        raise ValueError("student unavailable")
+    payload = json.loads(proc.stdout)
+    rendered = json.dumps(payload, ensure_ascii=False)
+    if PRIVATE.search(rendered):
+        raise ValueError("unsafe student result")
+    return {"source":"student", "scope":family, "id":None, "content":rendered}
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("query")
     p.add_argument("--scope", required=True, help="Exact project or skill scope to recall")
     p.add_argument("--knowledge-db", type=Path, help="Explicit existing Second Brain SQLite index (read-only)")
-    p.add_argument("--student-memory", type=Path, help="Explicit trusted Student memory.py entrypoint")
+    p.add_argument("--student-family", action="store_true", help="Opt in to Student MEMORY recall for the exact --scope family, using the installed trusted entrypoint")
     p.add_argument("--project-dir", type=Path, help="Explicit project experience JSONL directory")
     for source in sorted(SOURCES - {"project"}):
         p.add_argument("--" + source + "-dir", type=Path, help="Explicit local JSONL source directory")
     p.add_argument("--project-jsonl-dir", dest="project_dir", type=Path, help="Explicit project JSONL directory")
     a = p.parse_args(argv)
     paths = {s: getattr(a, s + "_dir") for s in SOURCES if getattr(a, s + "_dir") is not None}
-    if not paths and not a.knowledge_db and not a.student_memory:
+    if not paths and not a.knowledge_db and not a.student_family:
         p.error("Pass at least one explicit source directory.")
     try:
         result = collect(paths, a.query, a.scope)
@@ -76,18 +89,11 @@ def main(argv=None):
                 body = f"{title}\n{content or ''}"
                 if (not terms or terms.intersection(re.findall(r"[\w-]+", body.casefold()))) and not PRIVATE.search(body):
                     result.append({"source":"knowledge", "scope":collection, "id":ident, "content":body})
-        if a.student_memory:
-            if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", a.scope):
-                raise ValueError("scope")
-            proc = subprocess.run([sys.executable, "-I", "-B", str(a.student_memory.resolve()), "recall", a.scope], capture_output=True, text=True, timeout=45, check=False)
-            if proc.returncode:
+        if a.student_family:
+            trusted = Path.home() / ".codex" / "skills" / "student" / "memory.py"
+            if not trusted.is_file() or trusted.is_symlink():
                 raise ValueError("student unavailable")
-            payload = json.loads(proc.stdout)
-            # Student MEMORY recall output is constrained to the FAMILY requested.
-            rendered = json.dumps(payload, ensure_ascii=False)
-            if PRIVATE.search(rendered):
-                raise ValueError("unsafe student result")
-            result.append({"source":"student", "scope":a.scope, "id":None, "content":rendered})
+            result.append(recall_student(trusted, a.scope))
     except (OSError, ValueError, json.JSONDecodeError):
         p.exit(1, "Recall source unavailable or invalid; no fallback was used.\n")
     print(json.dumps({"scope": a.scope, "results": result}, ensure_ascii=False, indent=2))

@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
@@ -50,6 +51,7 @@ class UnifiedRecallTests(unittest.TestCase):
                 con.execute("CREATE TABLE concepts (id TEXT,title TEXT,content TEXT,collection TEXT,deleted_at TEXT,updated_at TEXT)")
                 con.execute("INSERT INTO concepts VALUES ('a','Decision','Check retry evidence','proj-a',NULL,'2026')")
                 con.execute("INSERT INTO concepts VALUES ('b','Foreign','Check retry evidence','proj-b',NULL,'2026')")
+                con.commit()
             finally:
                 con.close()
             run = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "unified_recall.py"), "retry", "--scope", "proj-a", "--knowledge-db", str(db)], capture_output=True, text=True)
@@ -60,6 +62,17 @@ class UnifiedRecallTests(unittest.TestCase):
                 self.assertEqual(con.execute("SELECT count(*) FROM concepts").fetchone()[0], 2)
             finally:
                 con.close()
+
+    def test_student_connector_uses_allowlisted_family_argv(self):
+        from unified_recall import recall_student
+        with tempfile.TemporaryDirectory() as td:
+            entry = Path(td) / "memory.py"
+            entry.write_text("import json,sys\nassert sys.argv[1:] == ['recall','fixture_family']\nprint(json.dumps({'lessons': []}))\n", encoding="utf-8")
+            result = recall_student(entry, "fixture_family")
+            self.assertEqual(result["source"], "student")
+            self.assertEqual(json.loads(result["content"]), {"lessons": []})
+            with self.assertRaises(ValueError):
+                recall_student(entry, "fixture_family; arbitrary")
 
 
 if __name__ == "__main__":
