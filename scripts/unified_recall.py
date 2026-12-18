@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import sqlite3
+import subprocess
 import sys
 
 PRIVATE = re.compile(r"(?i)(?:[a-z]:[\\/]|/(?:users|home|root)/|https?://|bearer\s+|(?:password|secret|token|api[_-]?key)\s*[:=]|sk-[a-z0-9_-]{16,}|gh[pousr]_|github_pat_|-----BEGIN |transcript)")
@@ -51,14 +53,41 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("query")
     p.add_argument("--scope", required=True, help="Exact project or skill scope to recall")
-    for source in sorted(SOURCES):
+    p.add_argument("--knowledge-db", type=Path, help="Explicit existing Second Brain SQLite index (read-only)")
+    p.add_argument("--student-memory", type=Path, help="Explicit trusted Student memory.py entrypoint")
+    p.add_argument("--project-dir", type=Path, help="Explicit project experience JSONL directory")
+    for source in sorted(SOURCES - {"project"}):
         p.add_argument("--" + source + "-dir", type=Path, help="Explicit local JSONL source directory")
+    p.add_argument("--project-jsonl-dir", dest="project_dir", type=Path, help="Explicit project JSONL directory")
     a = p.parse_args(argv)
     paths = {s: getattr(a, s + "_dir") for s in SOURCES if getattr(a, s + "_dir") is not None}
-    if not paths:
+    if not paths and not a.knowledge_db and not a.student_memory:
         p.error("Pass at least one explicit source directory.")
     try:
         result = collect(paths, a.query, a.scope)
+        if a.knowledge_db:
+            terms = {x.casefold() for x in re.findall(r"[\w-]+", a.query) if len(x) > 1}
+            db = sqlite3.connect(a.knowledge_db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
+            try:
+                rows = db.execute("SELECT id,title,content,collection FROM concepts WHERE deleted_at IS NULL AND collection=? ORDER BY updated_at DESC LIMIT 100", (a.scope,)).fetchall()
+            finally:
+                db.close()
+            for ident, title, content, collection in rows:
+                body = f"{title}\n{content or ''}"
+                if (not terms or terms.intersection(re.findall(r"[\w-]+", body.casefold()))) and not PRIVATE.search(body):
+                    result.append({"source":"knowledge", "scope":collection, "id":ident, "content":body})
+        if a.student_memory:
+            if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", a.scope):
+                raise ValueError("scope")
+            proc = subprocess.run([sys.executable, "-I", "-B", str(a.student_memory.resolve()), "recall", a.scope], capture_output=True, text=True, timeout=45, check=False)
+            if proc.returncode:
+                raise ValueError("student unavailable")
+            payload = json.loads(proc.stdout)
+            # Student MEMORY recall output is constrained to the FAMILY requested.
+            rendered = json.dumps(payload, ensure_ascii=False)
+            if PRIVATE.search(rendered):
+                raise ValueError("unsafe student result")
+            result.append({"source":"student", "scope":a.scope, "id":None, "content":rendered})
     except (OSError, ValueError, json.JSONDecodeError):
         p.exit(1, "Recall source unavailable or invalid; no fallback was used.\n")
     print(json.dumps({"scope": a.scope, "results": result}, ensure_ascii=False, indent=2))

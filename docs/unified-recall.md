@@ -1,6 +1,6 @@
 # Unified scoped recall
 
-`scripts/unified_recall.py` is an on-demand, offline reader for explicitly selected local exports of knowledge, reviewed Student lessons, and project experience or experiment records. It does not activate skills, initialize stores, contact services, or use implicit host defaults. Pass only the source directories needed for this request and the exact project or skill scope.
+`scripts/unified_recall.py` is an on-demand, offline reader for explicitly selected local sources of knowledge, reviewed Student lessons, and project experience or experiment records. It does not activate skills, initialize stores, contact services, or use implicit host defaults. Pass only the source paths needed for this request and the exact project or skill scope.
 
 Each source directory contains UTF-8 `*.jsonl` files, one JSON object per line:
 
@@ -16,6 +16,8 @@ Example:
 python -B scripts/unified_recall.py "retry evidence" --scope my-skill --student-dir C:\local\exports\my-skill --project-dir C:\local\exports\project-x
 ```
 
-This command is on demand only. No hook or background activation is configured. The source export step is intentionally separate; provide only approved, local exports for this invocation.
+The existing Second Brain index can be read without initialization using `--knowledge-db PATH`; results are limited to concepts whose collection exactly matches `--scope`. The Student connector uses the allowlisted invocation `python -I -B MEMORY.PY recall FAMILY`, where `MEMORY.PY` is an explicitly supplied trusted entrypoint and `FAMILY` is the exact scope token. Project experience uses the JSONL adapter and exact scope field. Never point the reader at an untrusted executable or unreviewed export.
+
+This command is on demand only. No hook or background activation is configured. For example, use `--student-memory PATH` in place of `--student-dir DIR` when a trusted Student entrypoint is available. Both sources can be requested explicitly in one call.
 
 Run the isolated synthetic checks with `python -B -m unittest tests.test_unified_recall`.

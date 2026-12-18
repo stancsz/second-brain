@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -40,6 +41,25 @@ class UnifiedRecallTests(unittest.TestCase):
             run = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "unified_recall.py"), "decision", "--scope", "p2", "--knowledge-dir", str(src)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual(json.loads(run.stdout)["results"], [])
+
+    def test_read_only_knowledge_database_connector(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "brain.db"
+            con = sqlite3.connect(db)
+            try:
+                con.execute("CREATE TABLE concepts (id TEXT,title TEXT,content TEXT,collection TEXT,deleted_at TEXT,updated_at TEXT)")
+                con.execute("INSERT INTO concepts VALUES ('a','Decision','Check retry evidence','proj-a',NULL,'2026')")
+                con.execute("INSERT INTO concepts VALUES ('b','Foreign','Check retry evidence','proj-b',NULL,'2026')")
+            finally:
+                con.close()
+            run = subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "unified_recall.py"), "retry", "--scope", "proj-a", "--knowledge-db", str(db)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual([r["id"] for r in json.loads(run.stdout)["results"]], ["a"])
+            con = sqlite3.connect(db)
+            try:
+                self.assertEqual(con.execute("SELECT count(*) FROM concepts").fetchone()[0], 2)
+            finally:
+                con.close()
 
 
 if __name__ == "__main__":
