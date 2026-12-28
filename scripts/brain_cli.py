@@ -242,9 +242,15 @@ def main():
         print(f"strict_mode={str(strict).lower()}")
         return 0
 
-    b = open_brain(args.db, args.bundle)
-
-    recover_if_dirty(b, args.bundle)
+    try:
+        b = open_brain(args.db, args.bundle)
+        recover_if_dirty(b, args.bundle)
+    except ValueError as ex:
+        if args.json:
+            print(json.dumps({"error": str(ex)}, ensure_ascii=False, indent=2))
+        else:
+            print(f"❌ {ex}", file=sys.stderr)
+        return 1
 
     def out(obj, human):
         if args.json:

@@ -97,6 +97,11 @@ def open_brain(
 
     database = resolve_db_path(db_path)
     canonical = resolve_bundle_path(database, bundle_path)
+    import bundle
+    for path in (_marker_path(canonical), _state_path(canonical)):
+        bundle._check_windows_path(path)
+        bundle._check_windows_path(path.with_name(path.name + f".tmp-{os.getpid()}"))
+    bundle._check_windows_path(canonical.with_name(canonical.name + ".lock"))
     if database.exists():
         brain = SecondBrain(database)
         try:
@@ -758,6 +763,12 @@ def canonical_mutation(brain, bundle_path: str | os.PathLike[str] | None = None,
     before commit is rolled back and reconciled to the unchanged database.
     """
     destination = resolve_bundle_path(brain.db_path, bundle_path)
+    import bundle
+    # Refuse an unusable Windows root before acquiring the lock or writing
+    # the dirty marker. Export also checks the individual Concept paths.
+    for path in (_marker_path(destination), _state_path(destination)):
+        bundle._check_windows_path(path)
+        bundle._check_windows_path(path.with_name(path.name + f".tmp-{os.getpid()}"))
     with bundle_lock(destination):
         previous_defer = getattr(brain, "_defer_commits", False)
         if previous_defer:

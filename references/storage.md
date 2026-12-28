@@ -24,6 +24,13 @@ Restore never uses `tar.extractall()`: it validates all members, stages regular
 files under a new sibling directory, and only then swaps the verified directory
 into place.
 
+On Windows, Bundle writes conservatively reject absolute paths of 260 or more
+UTF-16 code units. Choose a shorter `SECONDBRAIN_BUNDLE` location and ensure
+collection names and title slugs leave room for the file name. To relocate an
+existing Bundle, back it up and restore or copy it to the new location, then
+open it with the paired database and verify the pair before editing. The tool
+does not enable Windows long paths or move existing notes automatically.
+
 An existing non-empty destination is refused by default. `--force` is still
 non-destructive: the old destination is renamed to a unique
 `<name>.pre-restore-<UTC timestamp>` sibling and that backup path is returned.
