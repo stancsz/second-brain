@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -74,12 +75,33 @@ def _unlink_retry(p, attempts=10):
             time.sleep(0.05)
 
 
+def _check_windows_path(path: Path) -> None:
+    """Refuse paths beyond the portable Win32 limit before modifying a Bundle."""
+    if os.name == "nt":
+        absolute = os.path.abspath(path)
+        if len(absolute.encode("utf-16-le")) // 2 >= 260:
+            raise ValueError(
+                "Windows Bundle path is too long. Use a shorter SECONDBRAIN_BUNDLE "
+                "location or shorten the collection or title before retrying."
+            )
+
+
+def _check_write_path(path: Path) -> None:
+    _check_windows_path(path)
+    # mkstemp adds eight random characters to the prefix.
+    _check_windows_path(path.parent / ".sb-12345678")
+
+
 def _atomic_write_text(path: Path, text: str) -> None:
     """Replace one Bundle file atomically and durably where the OS permits."""
+    _check_write_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.name}.tmp-{os.getpid()}")
+    # Keep the temporary name independent of the destination name. Appending
+    # to a long name can exceed Windows path or filesystem component limits.
+    fd, name = tempfile.mkstemp(prefix=".sb-", dir=path.parent)
+    temporary = Path(name)
     try:
-        with temporary.open("w", encoding="utf-8", newline="\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
@@ -288,7 +310,7 @@ def export(brain: SecondBrain, bundle_dir) -> dict:
     that case, since here an empty db would (correctly) mean "remove everything".
     """
     bundle_dir = Path(bundle_dir)
-    bundle_dir.mkdir(parents=True, exist_ok=True)
+    _check_write_path(bundle_dir / "index.md")
     rows = brain.con.execute("SELECT * FROM concepts ORDER BY created_at").fetchall()
 
     # Encryption is OPT-IN: it engages only when a key is configured
@@ -311,6 +333,14 @@ def export(brain: SecondBrain, bundle_dir) -> dict:
         actual = f".trash/{rel}" if deleted else rel   # tombstones under .trash/
         prepared.append((row, concept, deleted, rel, actual))
         paths_by_id[concept["sb_id"]] = rel
+
+    # Validate every destination before moving or removing any existing file.
+    for _, concept, deleted, rel, actual in prepared:
+        _check_write_path(bundle_dir / actual)
+        if not deleted and concept.get("collection"):
+            _check_write_path(bundle_dir / concept["collection"].strip("/") / "index.md")
+    _check_write_path(bundle_dir / "log.md")
+    bundle_dir.mkdir(parents=True, exist_ok=True)
 
     # OKF's typed-edge mirror is path-based. Build it from the authoritative
     # manual relation rows after every target path is known. A metadata value is
