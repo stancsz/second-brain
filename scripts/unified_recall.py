@@ -16,6 +16,15 @@ import subprocess
 import sys
 
 PRIVATE = re.compile(r"(?i)(?:[a-z]:[\\/]|/(?:users|home|root)/|https?://|bearer\s+|(?:password|secret|token|api[_-]?key)\s*[:=]|sk-[a-z0-9_-]{16,}|gh[pousr]_|github_pat_|-----BEGIN |transcript)")
+PERSONAL = re.compile(
+    r"(?i)(?:\b\d{1,6}\s+(?:[a-z0-9]+\s+){1,4}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|court|ct|boulevard|blvd)\b"
+    r"|(?<!\d)(?:\+?1[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4}(?!\d))"
+)
+
+
+def private_text(text):
+    return bool(PRIVATE.search(text) or PERSONAL.search(text))
+
 SOURCES = {"knowledge", "student", "project"}
 
 
@@ -28,6 +37,8 @@ def result_item(source, scope, ident, content, excerpts=False):
 
 
 def collect(paths: dict[str, Path], query: str, scope: str | None = None, now=None, excerpts=False):
+    if not isinstance(scope, str) or not scope.strip():
+        raise ValueError("explicit nonblank scope required")
     now = now or datetime.now(timezone.utc)
     terms = {x.casefold() for x in re.findall(r"[\w-]+", query) if len(x) > 1}
     hits = []
@@ -40,7 +51,7 @@ def collect(paths: dict[str, Path], query: str, scope: str | None = None, now=No
                 if not isinstance(record, dict) or record.get("source") != source:
                     raise ValueError("source mismatch")
                 record_scope = record.get("scope")
-                if not isinstance(record_scope, str) or not record_scope or (scope and record_scope != scope):
+                if not isinstance(record_scope, str) or not record_scope or record_scope != scope:
                     continue
                 if record.get("status") not in ("active", "verified") or record.get("withdrawn") is True:
                     continue
@@ -50,7 +61,7 @@ def collect(paths: dict[str, Path], query: str, scope: str | None = None, now=No
                     if exp.tzinfo is None or exp <= now:
                         continue
                 body = record.get("content")
-                if not isinstance(body, str) or PRIVATE.search(body):
+                if not isinstance(body, str) or private_text(body):
                     continue
                 if terms and not terms.intersection(re.findall(r"[\w-]+", body.casefold())):
                     continue
@@ -66,7 +77,7 @@ def recall_student(memory_script: Path, family: str, excerpts=False):
         raise ValueError("student unavailable")
     payload = json.loads(proc.stdout)
     rendered = json.dumps(payload, ensure_ascii=False)
-    if excerpts and PRIVATE.search(rendered):
+    if excerpts and private_text(rendered):
         raise ValueError("unsafe student result")
     return result_item("student", family, "family", rendered, excerpts)
 
@@ -83,6 +94,8 @@ def main(argv=None):
         p.add_argument("--" + source + "-dir", type=Path, help="Explicit local JSONL source directory")
     p.add_argument("--project-jsonl-dir", dest="project_dir", type=Path, help="Explicit project JSONL directory")
     a = p.parse_args(argv)
+    if not a.scope.strip():
+        p.error("--scope must be nonblank")
     paths = {s: getattr(a, s + "_dir") for s in SOURCES if getattr(a, s + "_dir") is not None}
     if not paths and not a.knowledge_db and not a.student_family:
         p.error("Pass at least one explicit source directory.")
@@ -90,21 +103,29 @@ def main(argv=None):
         result = collect(paths, a.query, a.scope, excerpts=a.include_excerpts)
         if a.knowledge_db:
             terms = {x.casefold() for x in re.findall(r"[\w-]+", a.query) if len(x) > 1}
-            db = sqlite3.connect(a.knowledge_db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
+            # Read the live WAL as well as the main database. SQLite may manage
+            # shared-memory sidecars, but this connection cannot write the DB.
+            db = sqlite3.connect(a.knowledge_db.resolve().as_uri() + "?mode=ro", uri=True)
             try:
-                rows = db.execute("SELECT id,title,content,collection FROM concepts WHERE deleted_at IS NULL AND collection=? ORDER BY updated_at DESC LIMIT 100", (a.scope,)).fetchall()
+                # Apply the text and privacy filters before the result limit.
+                # A recent unrelated note must not hide an older matching one.
+                rows = db.execute("SELECT id,title,content,collection FROM concepts WHERE deleted_at IS NULL AND collection=? ORDER BY updated_at DESC, id", (a.scope,))
+                matched = 0
+                for ident, title, content, collection in rows:
+                    body = f"{title}\n{content or ''}"
+                    if (not terms or terms.intersection(re.findall(r"[\w-]+", body.casefold()))) and not private_text(body):
+                        result.append(result_item("knowledge", collection, ident, body, a.include_excerpts))
+                        matched += 1
+                        if matched >= 100:
+                            break
             finally:
                 db.close()
-            for ident, title, content, collection in rows:
-                body = f"{title}\n{content or ''}"
-                if (not terms or terms.intersection(re.findall(r"[\w-]+", body.casefold()))) and not PRIVATE.search(body):
-                    result.append(result_item("knowledge", collection, ident, body, a.include_excerpts))
         if a.student_family:
             trusted = Path.home() / ".codex" / "skills" / "student" / "memory.py"
             if not trusted.is_file() or trusted.is_symlink():
                 raise ValueError("student unavailable")
             result.append(recall_student(trusted, a.scope, a.include_excerpts))
-    except (OSError, ValueError, json.JSONDecodeError):
+    except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError):
         p.exit(1, "Recall source unavailable or invalid; no fallback was used.\n")
     print(json.dumps({"results": result}, ensure_ascii=False, indent=2))
     return 0
