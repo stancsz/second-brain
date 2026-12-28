@@ -4,6 +4,33 @@
 
 Commands use Python 3.10+ and run from the repository root. The CLI defaults to `~/.secondbrain/`. Set both `--db` and `--bundle` before the subcommand to work on an isolated profile. Use synthetic data when trying an unfamiliar operation.
 
+## Windows isolated recovery
+
+For a long home path, use short paths for **both** the SQLite index and the
+canonical Bundle. In a PowerShell session, create a fresh disposable directory
+and point both variables into it before running commands.
+
+```powershell
+$root = 'C:\tmp' # Replace with an existing writable short path if needed.
+if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw 'Choose an existing writable short root.' }
+$sandbox = Join-Path $root ('sb-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $sandbox -ErrorAction Stop | Out-Null
+$env:SECONDBRAIN_DB = Join-Path $sandbox 'b.db'
+$env:SECONDBRAIN_BUNDLE = Join-Path $sandbox 'okf'
+python scripts/brain_cli.py add "Recovery sample" "Synthetic recovery note"
+python scripts/brain_cli.py list
+python scripts/brain_cli.py search "Recovery sample"
+python scripts/bundle.py rebuild $env:SECONDBRAIN_BUNDLE $env:SECONDBRAIN_DB
+```
+
+Explicit `--db` and `--bundle` CLI flags override their respective environment
+variables, which override the defaults. A custom database normally selects a
+sibling Bundle only when no Bundle override is set. Setting the Bundle alone
+leaves the database at its configured or default location. For recovery, copy
+the intended Bundle into the disposable directory and point both variables at
+the copies before rebuilding. Keep the original stores untouched. Close the
+PowerShell session afterward to discard these environment overrides.
+
 ## Core workflow
 
 ```text
