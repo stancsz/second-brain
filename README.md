@@ -1,10 +1,12 @@
 # Second Brain
 
-[简体中文](README.zh.md) · [Release v0.4.0](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
+**English** | [简体中文](README.zh.md) · [Website](https://stancsz.github.io/second-brain/) · [Release v0.4.0](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
 
-You corrected a design decision yesterday. Today, a new coding agent is working from the old one. **Second Brain lets the next agent look up what changed and cite the source.**
+**Switch agents without explaining the same decision twice.**
 
-Give your agents and skills a free, local wiki built from standard OKF Markdown files. You can read the notes in Obsidian or any Markdown editor.
+Second Brain keeps decisions and their sources in local Markdown files you can edit in Obsidian. In the Atlas demo, a fresh profile recovers the revised storage decision and the note that supports it. SQLite only indexes the notes.
+
+[Try it without an API key](#recover-the-atlas-decision) · [Install](#install) · [Test your agent host](https://github.com/stancsz/second-brain/issues/new?template=host_compatibility.yml)
 
 ## Recover the Atlas decision
 

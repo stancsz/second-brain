@@ -1,10 +1,12 @@
 # Second Brain · 长脑子
 
-[English](README.md) · [v0.4.0 发布](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
+[English](README.md) | **简体中文** · [中文官网](https://stancsz.github.io/second-brain/zh/) · [v0.4.0 发布](https://github.com/stancsz/second-brain/releases/tag/v0.4.0)
 
-昨天才改过的技术方案，今天换了个编程 Agent，它又按旧方案开工了。**有了 Second Brain，接手的 Agent 能查到改后的决定，也能说清楚依据来自哪里。**
+**换个智能体接手，不用把昨天改过的方案再讲一遍。**
 
-给 Agent 和技能一份免费的本地知识库。笔记采用标准 OKF Markdown 格式，你可以直接用 Obsidian 或其他 Markdown 编辑器阅读。
+Second Brain 把决定和出处保存在本地 Markdown 文件里，用 Obsidian 就能改。在 Atlas 示例里，换个全新的环境也能找回更正后的存储方案和出处。原文存在 Markdown 里，SQLite 只负责索引。
+
+[免密钥试用](#找回-atlas-的存储决策) · [安装](#安装) · [反馈宿主兼容性](https://github.com/stancsz/second-brain/issues/new?template=host_compatibility.yml)
 
 ## 找回 Atlas 的存储决策
 
